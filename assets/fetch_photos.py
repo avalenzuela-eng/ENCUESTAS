@@ -20,18 +20,30 @@ import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, "photos.manifest.json")
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "PaseoSantiagoGuide/1.0 (LOHR Collection guest guide; contact a.valenzuela@agrans.com)"
+UA = "LohrCollectionGuide/1.0 (guest guide; +https://github.com/avalenzuela-eng/ENCUESTAS)"
 
 # Sólo licencias libres para uso comercial (con o sin atribución).
 FREE_RE = re.compile(r"(^cc0|public domain|^pd|^cc[\s-]?by([\s-]?sa)?\b)", re.I)
 
 
-def api(params):
-    params = {**params, "format": "json"}
+def _get(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def api(params, _tries=5):
+    params = {**params, "format": "json", "maxlag": 5}
     url = API + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=45) as r:
-        return json.load(r)
+    delay = 4
+    for i in range(_tries):
+        try:
+            with _get(url, timeout=45) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and i < _tries - 1:
+                time.sleep(delay); delay = min(delay * 2, 45); continue
+            raise
+    raise RuntimeError("agotados los reintentos")
 
 
 def strip_html(s):
@@ -127,19 +139,40 @@ def main():
             print(f"    ✗ sin candidato libre para {name}")
             fail += 1
             continue
+        # Descarga el thumb (en upload.wikimedia.org); si falla, el original.
+        data, err = None, None
+        for src in [info.get("thumburl"), info.get("url")]:
+            if not src:
+                continue
+            for attempt in range(3):
+                try:
+                    with _get(src, timeout=120) as r:
+                        data = r.read()
+                    break
+                except urllib.error.HTTPError as e:
+                    err = e
+                    if e.code == 429:
+                        time.sleep(5 * (attempt + 1)); continue
+                    break
+                except Exception as e:
+                    err = e; break
+            if data:
+                break
+        if not data:
+            print(f"    ✗ error descargando: {err}")
+            fail += 1
+            time.sleep(1.5)
+            continue
         try:
-            req = urllib.request.Request(info["thumburl"], headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                data = r.read()
             optimize(data, dest, opt["max_width"], opt["quality"])
             kb = os.path.getsize(dest) // 1024
             print(f"    ✓ {os.path.basename(info['title'])} · {info['w']}x{info['h']} · {info['license']} → {kb} KB")
             credits.append({**it, **info})
             ok += 1
-            time.sleep(0.4)  # cortesía con la API
         except Exception as e:
-            print(f"    ✗ error descargando/optimizando: {e}")
+            print(f"    ✗ error optimizando: {e}")
             fail += 1
+        time.sleep(1.5)  # cortesía con la API (evita 429)
 
     # CREDITS.md (merge con lo ya existente por slug)
     write_credits(credits)
