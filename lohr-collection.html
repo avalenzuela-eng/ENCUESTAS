@@ -928,8 +928,15 @@
   // ===== INIT =====
   (function(){
     buildHouseCards();
+    var fromUrl=null;
+    try{
+      var qs=new URLSearchParams(location.search).get('casa');
+      var hash=(location.hash||'').replace(/^#/,'');
+      var cand=(qs||hash||'').toLowerCase();
+      if(cand && HOUSES[cand]) fromUrl=cand;
+    }catch(e){}
     var saved=null; try{saved=localStorage.getItem('lohr_house');}catch(e){}
-    selectHouse((saved && HOUSES[saved])?saved:'paseo-santiago', false);
+    selectHouse(fromUrl || ((saved && HOUSES[saved])?saved:'paseo-santiago'), false);
   })();
 </script>
 </body>
