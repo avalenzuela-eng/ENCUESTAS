@@ -272,6 +272,18 @@
   .gal-item{flex:0 0 auto;width:210px;aspect-ratio:3/4;border-radius:90px 90px 18px 18px;overflow:hidden;scroll-snap-align:start;background:var(--paper-2);box-shadow:0 12px 26px -16px rgba(58,51,43,0.4)}
   .gal-item img{width:100%;height:100%;object-fit:cover}
   .gallery::after{content:'';flex:0 0 6px}
+  .gal-head{font-size:12.5px;letter-spacing:.3px;color:var(--ink-soft);font-weight:600;margin:18px 18px 4px}
+  .gal-item{border:none;padding:0;cursor:pointer;font-family:inherit}
+  /* LIGHTBOX */
+  .lb{position:fixed;inset:0;z-index:120;background:rgba(26,22,18,0.95);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .22s}
+  .lb.on{display:flex;opacity:1}
+  .lb-img{max-width:92vw;max-height:84vh;border-radius:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);object-fit:contain}
+  .lb-btn{position:absolute;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s}
+  .lb-btn:hover{background:rgba(255,255,255,.26)}
+  .lb-close{top:16px;right:18px;width:42px;height:42px;border-radius:100px;font-size:21px}
+  .lb-nav{top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:100px;font-size:24px}
+  .lb-prev{left:14px}.lb-next{right:14px}
+  .lb-count{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:12px;letter-spacing:1.5px}
 
   @media(min-width:600px){
     .header{padding-left:28px;padding-right:28px}
@@ -635,6 +647,14 @@
   <button data-view="mapa" onclick="go('mapa')"><span class="bn-icon">📍</span><span class="bn-label"><span class="lang-es">Mapa</span><span class="lang-en">Map</span></span></button>
 </nav>
 
+<div class="lb" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lb-btn lb-close" type="button" aria-label="Cerrar" onclick="closeLightbox()">✕</button>
+  <button class="lb-btn lb-nav lb-prev" type="button" aria-label="Anterior" onclick="lbNav(-1)">‹</button>
+  <img class="lb-img" id="lb-img" src="" alt="">
+  <button class="lb-btn lb-nav lb-next" type="button" aria-label="Siguiente" onclick="lbNav(1)">›</button>
+  <div class="lb-count" id="lb-count"></div>
+</div>
+
 <script>
   // ===== DATOS DE LAS CASAS (reales de Lohr Collection) =====
   var HOUSES = {
@@ -646,7 +666,8 @@
       tagline_es:"Donde todo empezó — un refugio íntimo de diseño en García Ginerés.",
       tagline_en:"Where it all began — an intimate design hideaway in García Ginerés.",
       wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
-      ac:false, hero:"assets/casa-lohr-hero.jpg", thumb:"assets/casa-lohr.jpg"
+      ac:false, hero:"assets/casa-lohr-hero.jpg", thumb:"assets/casa-lohr.jpg",
+      gallery:["assets/casa-lohr-01.jpg","assets/casa-lohr-02.jpg","assets/casa-lohr-03.jpg","assets/casa-lohr-04.jpg","assets/casa-lohr-05.jpg","assets/casa-lohr-06.jpg","assets/casa-lohr-07.jpg","assets/casa-lohr-08.jpg"]
     },
     "vista-al-cielo": {
       name:"Vista al Cielo", zone:"Centro",
@@ -656,7 +677,8 @@
       tagline_es:"Alberca, jardín y cielo abierto a un paso del Centro.",
       tagline_en:"Pool, garden and open sky, steps from Centro.",
       wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
-      ac:true, hero:"assets/vista-al-cielo-hero.jpg", thumb:"assets/vista-al-cielo.jpg"
+      ac:true, hero:"assets/vista-al-cielo-hero.jpg", thumb:"assets/vista-al-cielo.jpg",
+      gallery:[]
     },
     "paseo-santiago": {
       name:"Paseo Santiago", zone:"Santiago",
@@ -666,7 +688,8 @@
       tagline_es:"Una casona de cuatro recámaras con alberca y terraza en el barrio de Santiago.",
       tagline_en:"A four-bedroom casona with pool and terrace in the Santiago neighborhood.",
       wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
-      ac:true, hero:"assets/paseo-santiago-hero.jpg", thumb:"assets/paseo-santiago.jpg"
+      ac:true, hero:"assets/paseo-santiago-hero.jpg", thumb:"assets/paseo-santiago.jpg",
+      gallery:["assets/paseo-santiago-01.jpg","assets/paseo-santiago-02.jpg","assets/paseo-santiago-03.jpg","assets/paseo-santiago-04.jpg","assets/paseo-santiago-05.jpg","assets/paseo-santiago-06.jpg","assets/paseo-santiago-07.jpg","assets/paseo-santiago-08.jpg"]
     }
   };
   var ORDER = ["casa-lohr","vista-al-cielo","paseo-santiago"];
@@ -696,7 +719,13 @@
     });
   }
 
-  function renderCasa(h){
+  function renderCasa(h, slug){
+    var gal = (h.gallery && h.gallery.length) ?
+      '<div class="gal-head serif"><span class="lang-es">Galería</span><span class="lang-en">Gallery</span></div>'+
+      '<div class="gallery">'+ h.gallery.map(function(src,i){
+        return '<button class="gal-item" type="button" onclick="openLightbox(\''+slug+'\','+i+')">'+
+          '<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.closest(\'.gal-item\').remove()"></button>';
+      }).join('') + '</div>' : '';
     var es = document.body.classList; // for lang spans we use .lang-es/.lang-en inline
     var amen = h.amenities.map(function(a){return '<span>'+(AMEN_ICON[a]||'•')+' '+esc(a)+'</span>';}).join('');
     var climate = h.ac
@@ -711,6 +740,7 @@
       '</div>'+
       '<div class="addr-line"><span>📫 '+esc(h.address)+'</span> <a href="'+mapsLink(h.address)+'" target="_blank">Maps →</a></div>'+
       '<div class="amen">'+amen+'</div>'+
+      gal+
       '<div id="casa-rows">'+
         row('📶','WiFi','WiFi',
             '<span class="lang-es">Red: <span class="info-data">'+esc(h.wifi_net)+'</span> · Contraseña: <span class="info-data">'+esc(h.wifi_pass)+'</span><br>Llega bien en toda la casa, patio y alberca.</span>'+
@@ -750,7 +780,7 @@
     document.getElementById('welcome-line').innerHTML='<span class="lang-es">Estás en '+esc(h.name)+'. Preparamos esta guía para que vivas Mérida como local — con calma y con tiempo.</span><span class="lang-en">You are at '+esc(h.name)+'. We made this guide so you can live Mérida like a local — slow and unhurried.</span>';
     // casa titles
     document.getElementById('casa-title').innerHTML='<span class="lang-es">'+esc(h.name)+', <em>por dentro</em></span><span class="lang-en">'+esc(h.name)+', <em>inside</em></span>';
-    renderCasa(h);
+    renderCasa(h, slug);
     // cards active
     document.querySelectorAll('.house-card').forEach(function(c){c.classList.toggle('on',c.dataset.slug===slug);});
     // foot subtitles + wa
@@ -761,6 +791,35 @@
     if(mapReady && window._map){ window._map.setView([h.lat,h.lng], 14); highlightHouse(slug); }
     if(scroll){ window.scrollTo({top:0,behavior:'smooth'}); }
   }
+
+  // ===== LIGHTBOX GALERÍA =====
+  var _lb = { list:[], i:0 };
+  function openLightbox(slug, i){
+    var h = HOUSES[slug]; if(!h || !h.gallery || !h.gallery.length) return;
+    _lb.list = h.gallery; _lb.i = i;
+    lbShow();
+    document.getElementById('lightbox').classList.add('on');
+    document.body.style.overflow='hidden';
+  }
+  function lbShow(){
+    var img=document.getElementById('lb-img');
+    img.src=_lb.list[_lb.i]; img.alt='';
+    document.getElementById('lb-count').textContent=(_lb.i+1)+' / '+_lb.list.length;
+  }
+  function lbNav(d){
+    if(!_lb.list.length) return;
+    _lb.i=(_lb.i+d+_lb.list.length)%_lb.list.length; lbShow();
+  }
+  function closeLightbox(){
+    document.getElementById('lightbox').classList.remove('on');
+    document.body.style.overflow='';
+  }
+  document.addEventListener('keydown',function(e){
+    if(!document.getElementById('lightbox').classList.contains('on')) return;
+    if(e.key==='Escape') closeLightbox();
+    else if(e.key==='ArrowRight') lbNav(1);
+    else if(e.key==='ArrowLeft') lbNav(-1);
+  });
 
   // ===== NAV =====
   function go(view){
