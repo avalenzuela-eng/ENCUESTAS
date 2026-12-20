@@ -44,3 +44,23 @@ marcada como representativa en `CREDITS.md`).
 `CREDITS.md` se genera solo y cumple el requisito de atribución de CC-BY/CC-BY-SA.
 Si publicas el guide de cara a huéspedes y alguna foto quedó CC-BY(-SA), conviene
 enlazar `CREDITS.md` desde el pie del guide.
+
+---
+
+## Fotos de las casas (guía Lohr Collection — `lohr-collection.html`)
+
+Estas son **fotos propias** de cada casa (no stock). Suéltalas con estos nombres
+y aparecen solas (si falta alguna, la tarjeta cae al degradado, sin romperse):
+
+| Casa | Hero (portada) | Miniatura (selector) |
+| --- | --- | --- |
+| Casa Lohr | `assets/casa-lohr-hero.jpg` | `assets/casa-lohr.jpg` |
+| Vista al Cielo | `assets/vista-al-cielo-hero.jpg` | `assets/vista-al-cielo.jpg` |
+| Paseo Santiago | `assets/paseo-santiago-hero.jpg` | `assets/paseo-santiago.jpg` |
+
+Hero: horizontal ~1600px. Miniatura: cuadrada/vertical ~600px. Optimízalas con
+`fetch_photos.py` no aplica aquí (ese baja stock de Mérida); para las casas usa
+tus propias fotos y compríimelas a ~200–400 KB.
+
+Datos por casa (WiFi, código de acceso, hora de salida) se editan en el objeto
+`HOUSES` dentro de `lohr-collection.html` — hoy están como «por definir».
