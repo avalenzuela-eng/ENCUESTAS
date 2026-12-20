@@ -1,6 +1,6 @@
 {
   "_comment": "Fuente única de verdad para las fotos del guide Paseo Santiago. 'name' debe coincidir EXACTO con el texto visible de la tarjeta en backup-guia-paseo-santiago.html. 'q' es la búsqueda en Wikimedia Commons. fetch=false => se deja el degradado (sin descargar). representative=true => la foto ilustra la categoría, no el lugar exacto.",
-  "optimize": { "max_width": 1000, "quality": 82, "format": "jpg" },
+  "optimize": { "max_width": 1600, "quality": 85, "format": "jpg" },
   "items": [
     { "slug": "cochinita-pibil",        "name": "Cochinita pibil",        "type": "dish",  "fetch": true,  "q": "Cochinita pibil" },
     { "slug": "sopa-de-lima",           "name": "Sopa de lima",           "type": "dish",  "fetch": true,  "q": "Sopa de lima Yucatan" },
