@@ -4,3 +4,6 @@ node_modules/
 .env
 .env.local
 .vercel
+
+# Cache intermedio del fetcher de fotos (CREDITS.md sí se versiona cuando tiene contenido)
+assets/credits.json

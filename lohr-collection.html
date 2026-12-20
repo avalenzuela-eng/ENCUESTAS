@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0ebe3">
+<title>Lohr Collection · Guía de huéspedes</title>
+<meta name="description" content="Guía de huéspedes de Lohr Collection en Mérida: Casa Lohr, Vista al Cielo y Paseo Santiago. Qué hacer, dónde comer y todo sobre tu casa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+
+  :root{
+    /* PALETA EDITORIAL CÁLIDA — estilo Shakuro travel */
+    --paper:#f0ebe3;        /* crema de fondo */
+    --paper-2:#e8e1d6;
+    --card:#ffffff;         /* tarjetas blancas nítidas para que la foto resalte */
+    --ink:#221e1a;          /* casi negro cálido — alto contraste editorial */
+    --ink-2:#4d453b;        /* cuerpo */
+    --ink-soft:#7a7063;     /* secundario */
+    --muted:#a99f8f;
+    --line:#e0d8ca;
+    --line-2:#d6ccba;
+    --gold:#a67c48;         /* dorado editorial (acento cursivas/estrella) */
+    --clay:#3a332b;         /* café oscuro para botones */
+    --wa:#25D366;
+    --wa-ink:#0b3d1e;
+    --r-card:22px;
+    --r-arch:130px;         /* radio superior del arco */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink-2);
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding-bottom:82px;
+  }
+  .serif{font-family:'Fraunces',serif}
+  em,.it{font-style:italic}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  img{display:block;max-width:100%}
+
+  /* HEADER */
+  .header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(240,235,227,0.82);
+    backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);
+    padding:15px 20px;display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{text-decoration:none;line-height:1}
+  .brand-name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--ink);letter-spacing:0.2px}
+  .brand-sub{font-size:8px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .lang-seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:100px;overflow:hidden}
+  .lang-seg button{background:transparent;border:none;padding:7px 12px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.2s}
+  .lang-seg button.on{background:var(--ink);color:var(--paper)}
+
+  /* VIEWS */
+  .view{display:none}
+  .view.active{display:block;animation:rise 0.55s cubic-bezier(0.22,1,0.36,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .section{padding:24px 18px;max-width:560px;margin:0 auto}
+
+  /* ===== HERO con ARCO (firma visual) ===== */
+  .hero{padding:20px 18px 8px;max-width:560px;margin:0 auto}
+  .arch{
+    position:relative;
+    border-radius:var(--r-arch) var(--r-arch) var(--r-card) var(--r-card);
+    overflow:hidden;
+    background:linear-gradient(160deg,#cabca6 0%,#a89883 55%,#877a67 100%);
+    aspect-ratio:3/4;
+    display:flex;align-items:flex-end;
+    box-shadow:0 20px 40px -20px rgba(58,51,43,0.4);
+  }
+  .arch::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(34,30,26,0.6),transparent 55%);z-index:1}
+  .arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .arch-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:rgba(255,255,255,0.55);z-index:0}
+  .arch-ph .ph-ico{font-size:34px}
+  .arch-ph .ph-txt{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+  .hero-content{position:relative;z-index:2;padding:26px 24px 28px;width:100%}
+  .hero-eyebrow{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.85);font-weight:600;margin-bottom:12px}
+  .hero-title{font-family:'Fraunces',serif;font-size:38px;font-weight:500;line-height:1.0;color:#fff;letter-spacing:-0.5px}
+  .hero-title em{font-style:italic;font-weight:400}
+  .hero-sub{font-size:13.5px;color:rgba(255,255,255,0.9);margin-top:12px;line-height:1.5;max-width:300px}
+
+  /* welcome line bajo hero */
+  .welcome{padding:22px 6px 6px}
+  .welcome p{font-family:'Fraunces',serif;font-size:19px;font-style:italic;font-weight:400;color:var(--ink-soft);line-height:1.5}
+
+  /* QUICK ACCESS pills */
+  .quick{padding:14px 18px 4px;max-width:560px;margin:0 auto}
+  .quick-row{display:flex;gap:9px}
+  .quick-btn{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 8px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;transition:all 0.22s cubic-bezier(0.22,1,0.36,1)}
+  .quick-btn:active{transform:scale(0.96)}
+  .quick-btn .qi{font-size:19px;line-height:1}
+  .quick-btn .qt{font-size:11px;font-weight:600;color:var(--ink)}
+  .quick-btn.wa{background:var(--wa);border-color:var(--wa)}
+  .quick-btn.wa .qt{color:var(--wa-ink)}
+
+  /* NAV — tarjetas con mini-arco de imagen */
+  .nav-list{padding:16px 18px 4px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:11px}
+  .nav-item{display:flex;align-items:center;gap:15px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 15px;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.24s cubic-bezier(0.22,1,0.36,1)}
+  .nav-item:active{transform:scale(0.985)}
+  .nav-thumb{width:52px;height:60px;border-radius:26px 26px 9px 9px;flex-shrink:0;overflow:hidden;position:relative;background:linear-gradient(150deg,#c9bba6,#928169)}
+  .nav-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .nav-thumb .np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:rgba(255,255,255,0.7)}
+  .nav-text{flex:1}
+  .nav-title{font-family:'Fraunces',serif;font-size:19px;font-weight:500;color:var(--ink);line-height:1.1}
+  .nav-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;line-height:1.35}
+  .nav-arrow{color:var(--muted);font-size:20px}
+
+  /* PAGE HEADS */
+  .page-eyebrow{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:9px}
+  .page-title{font-family:'Fraunces',serif;font-size:30px;font-weight:500;color:var(--ink);letter-spacing:-0.3px;line-height:1.05;margin-bottom:9px}
+  .page-title em{font-style:italic;font-weight:400}
+  .page-intro{font-size:14px;color:var(--ink-soft);margin-bottom:22px;line-height:1.55}
+
+  /* TABS */
+  .tabs{display:flex;gap:5px;background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:4px;margin-bottom:22px}
+  .tab{flex:1;background:transparent;border:none;padding:11px 8px;border-radius:100px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:all 0.25s cubic-bezier(0.22,1,0.36,1)}
+  .tab.on{background:var(--ink);color:var(--paper)}
+  .tabpane{display:none}
+  .tabpane.on{display:block;animation:rise 0.4s cubic-bezier(0.22,1,0.36,1)}
+
+  /* CHIPS filtro / subnav */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;background:var(--card);border:1px solid var(--line-2);border-radius:100px;padding:8px 16px;font-size:12.5px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.2s}
+  .chip:active{transform:scale(0.95)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+  /* GROUP headers */
+  .group{scroll-margin-top:74px}
+  .group-head{display:flex;align-items:center;gap:12px;margin:30px 2px 15px}
+  .group-head:first-of-type{margin-top:6px}
+  .group-icon{width:38px;height:38px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .group-title{font-family:'Fraunces',serif;font-size:23px;font-weight:500;color:var(--ink);line-height:1.05}
+  .group-desc{font-size:12px;color:var(--ink-soft);margin-top:2px;line-height:1.35}
+
+  /* SPOT — card editorial con arco de imagen a la izquierda */
+  .spot{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;margin-bottom:11px;transition:all 0.24s cubic-bezier(0.22,1,0.36,1)}
+  .spot:active{transform:scale(0.99)}
+  .spot-img{width:78px;flex-shrink:0;border-radius:38px 38px 12px 12px;overflow:hidden;position:relative;background:linear-gradient(150deg,#c9bba6,#8f7f68);align-self:stretch;min-height:104px}
+  .spot-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .spot-img .sp-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,0.6)}
+  .spot-body{flex:1;min-width:0;display:flex;flex-direction:column}
+  .spot-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+  .spot-name{font-family:'Fraunces',serif;font-size:18px;font-weight:500;color:var(--ink);line-height:1.12}
+  .spot-zone{font-size:11px;color:var(--muted);font-weight:500;flex-shrink:0;white-space:nowrap}
+  .spot-desc{font-size:13px;color:var(--ink-soft);line-height:1.5;margin-bottom:auto}
+  .spot-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+  .spot-tag{font-size:10.5px;color:var(--ink-2);background:var(--paper-2);padding:3px 9px;border-radius:100px;font-weight:500}
+  .spot-tag.price{color:var(--gold);font-weight:700;background:transparent;padding-left:0}
+  .spot-link{font-size:11.5px;font-weight:600;color:var(--ink);text-decoration:none;margin-left:auto}
+  .spot-tip{margin-top:10px;padding:11px 13px;background:var(--paper-2);border-radius:13px;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .spot-tip strong{font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:3px;font-weight:700}
+
+  /* TIP CARD (antes de viajar) */
+  .tip-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:17px 18px;margin-bottom:11px}
+  .tip-card-head{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+  .tip-card-icon{width:38px;height:38px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .tip-card-title{font-family:'Fraunces',serif;font-size:18px;font-weight:500;color:var(--ink)}
+  .tip-card-body{font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+  .tip-card-body strong{color:var(--ink);font-weight:600}
+
+  /* INFO ROWS (la casa) */
+  .info-row{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:10px;overflow:hidden;transition:box-shadow 0.25s}
+  .info-row.open{box-shadow:0 12px 30px -18px rgba(58,51,43,0.35)}
+  .info-head{padding:17px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none}
+  .info-icon{width:40px;height:40px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .info-label{flex:1;font-family:'Fraunces',serif;font-size:18px;font-weight:500;color:var(--ink)}
+  .info-chevron{font-size:19px;color:var(--muted);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1)}
+  .info-row.open .info-chevron{transform:rotate(90deg)}
+  .info-body{max-height:0;overflow:hidden;transition:max-height 0.35s cubic-bezier(0.22,1,0.36,1)}
+  .info-row.open .info-body{max-height:520px}
+  .info-inner{padding:0 18px 18px 72px;font-size:14px;color:var(--ink-soft);line-height:1.68}
+  .info-inner strong{color:var(--ink);font-weight:600}
+  .info-data{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 12px;border-radius:100px;font-size:13.5px;font-weight:600;margin:2px 0;letter-spacing:0.5px}
+
+  /* DISH (comida) */
+  .dish-img{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;margin-bottom:14px;background:linear-gradient(150deg,#c9bba6,#8f7f68)}.dish-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dish-img .sp-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:rgba(255,255,255,0.6)}
+  .dish{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;margin-bottom:11px}
+  .dish-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+  .dish-name{font-family:'Fraunces',serif;font-size:20px;font-weight:500;color:var(--ink);line-height:1.12}
+  .dish-name .pron{display:block;font-family:'Inter',sans-serif;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:3px;letter-spacing:0.3px}
+  .dish-badge{font-size:9px;letter-spacing:0.6px;text-transform:uppercase;color:var(--gold);font-weight:700;border:1px solid var(--line-2);padding:4px 9px;border-radius:100px;white-space:nowrap;flex-shrink:0}
+  .dish-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.62}
+  .dish-desc strong{color:var(--ink);font-weight:600}
+  .dish-note{margin-top:11px;padding:10px 13px;background:var(--paper-2);border-radius:13px;font-size:12px;color:var(--ink-soft);line-height:1.5}
+  .dish-note strong{font-size:8.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:3px;font-weight:700}
+
+  /* SERVICE */
+  .service{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;margin-bottom:11px}
+  .service-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  .service-name{font-family:'Fraunces',serif;font-size:19px;font-weight:500;color:var(--ink)}
+  .service-price{font-size:12.5px;font-weight:700;color:var(--gold);white-space:nowrap;flex-shrink:0}
+  .service-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.55}
+
+  /* FAQ */
+  .faq{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:10px;overflow:hidden;transition:box-shadow 0.25s}
+  .faq.open{box-shadow:0 12px 30px -18px rgba(58,51,43,0.35)}
+  .faq-q{padding:17px 18px;display:flex;align-items:center;gap:13px;cursor:pointer;user-select:none}
+  .faq-num{font-family:'Fraunces',serif;font-size:17px;font-style:italic;color:var(--gold);flex-shrink:0;width:20px}
+  .faq-text{flex:1;font-size:14px;font-weight:500;color:var(--ink);line-height:1.35}
+  .faq-chevron{font-size:17px;color:var(--muted);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1)}
+  .faq.open .faq-chevron{transform:rotate(90deg)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height 0.35s cubic-bezier(0.22,1,0.36,1)}
+  .faq.open .faq-a{max-height:400px}
+  .faq-inner{padding:0 18px 17px 51px;font-size:13.5px;color:var(--ink-soft);line-height:1.62}
+  .faq-inner strong{color:var(--ink);font-weight:600}
+
+  /* CONTACT */
+  .contact-hero{position:relative;border-radius:var(--r-arch) var(--r-arch) var(--r-card) var(--r-card);overflow:hidden;padding:36px 24px 30px;text-align:center;margin-bottom:16px;background:linear-gradient(160deg,#3a332b,#221e1a)}
+  .contact-avatar{width:66px;height:66px;border-radius:100px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);margin:0 auto 15px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:28px;font-style:italic;color:#fff}
+  .contact-label{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.6);font-weight:600;margin-bottom:7px}
+  .contact-name{font-family:'Fraunces',serif;font-size:28px;font-weight:500;color:#fff;margin-bottom:9px}
+  .contact-sub{font-size:13.5px;color:rgba(255,255,255,0.8);margin-bottom:20px;line-height:1.55;max-width:320px;margin-left:auto;margin-right:auto}
+  .wa-button{display:inline-flex;align-items:center;gap:9px;background:var(--wa);color:var(--wa-ink);padding:14px 28px;border-radius:100px;font-size:14px;font-weight:600;text-decoration:none;transition:transform 0.2s}
+  .wa-button:active{transform:scale(0.96)}
+  .practical-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;display:flex;align-items:center;gap:14px;margin-bottom:9px}
+  .practical-icon{width:38px;height:38px;border-radius:100px;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .practical-label{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .practical-value{font-size:14.5px;color:var(--ink);font-weight:500}
+
+  /* NOTE */
+  .note{background:var(--paper-2);border:1px dashed var(--gold);border-radius:14px;padding:12px 15px;margin-bottom:18px;font-size:11.5px;color:var(--ink-soft);line-height:1.5}
+  .note strong{font-weight:700;color:var(--gold)}
+
+  /* MAPA */
+  .map-wrap{margin:0 -18px}
+  #leaflet-map{width:100%;height:56vh;min-height:380px;background:var(--paper-2)}
+  .leaflet-container{font-family:'Inter',sans-serif;background:var(--paper-2)}
+  .leaflet-popup-content-wrapper{background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(34,30,26,0.18);border:1px solid var(--line)}
+  .leaflet-popup-content{margin:13px 15px;font-family:'Inter',sans-serif}
+  .leaflet-popup-tip{background:var(--card);border:1px solid var(--line)}
+  .popup-name{font-family:'Fraunces',serif;font-size:16px;font-weight:500;color:var(--ink);margin-bottom:3px}
+  .popup-meta{font-size:12px;color:var(--ink-soft);margin-bottom:6px}
+  .popup-link{font-size:12px;font-weight:600;color:var(--gold);text-decoration:none}
+  .map-legend{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px 4px;max-width:560px;margin:0 auto}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);font-weight:500}
+  .legend-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+  .map-note{text-align:center;font-size:12px;color:var(--muted);padding:12px 18px 0;font-style:italic}
+
+  /* BOTTOM NAV */
+  .bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(240,235,227,0.9);backdrop-filter:blur(20px) saturate(1.1);-webkit-backdrop-filter:blur(20px) saturate(1.1);border-top:1px solid var(--line);display:flex;padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+  .bottomnav button{flex:1;background:transparent;border:none;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--muted);font-family:inherit;transition:color 0.2s}
+  .bottomnav button.on{color:var(--ink)}
+  .bn-icon{font-size:18px;line-height:1}
+  .bn-label{font-size:9.5px;font-weight:600;letter-spacing:0.2px}
+
+  /* FOOT */
+  .foot{text-align:center;padding:36px 20px 22px}
+  .foot-brand{font-family:'Fraunces',serif;font-size:20px;font-weight:500;color:var(--ink);margin-bottom:4px}
+  .foot-brand em{font-style:italic}
+  .foot-sub{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+  .lang-en{display:none}
+  body.en .lang-es{display:none}
+  body.en .lang-en{display:inline}
+
+  /* GALERÍA horizontal */
+  .gallery{display:flex;gap:12px;overflow-x:auto;padding:6px 18px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .gallery::-webkit-scrollbar{display:none}
+  .gal-item{flex:0 0 auto;width:210px;aspect-ratio:3/4;border-radius:90px 90px 18px 18px;overflow:hidden;scroll-snap-align:start;background:var(--paper-2);box-shadow:0 12px 26px -16px rgba(58,51,43,0.4)}
+  .gal-item img{width:100%;height:100%;object-fit:cover}
+  .gallery::after{content:'';flex:0 0 6px}
+  .gal-head{font-size:12.5px;letter-spacing:.3px;color:var(--ink-soft);font-weight:600;margin:18px 18px 4px}
+  .gal-item{border:none;padding:0;cursor:pointer;font-family:inherit}
+  /* LIGHTBOX */
+  .lb{position:fixed;inset:0;z-index:120;background:rgba(26,22,18,0.95);display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .22s}
+  .lb.on{display:flex;opacity:1}
+  .lb-img{max-width:92vw;max-height:84vh;border-radius:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);object-fit:contain}
+  .lb-btn{position:absolute;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s}
+  .lb-btn:hover{background:rgba(255,255,255,.26)}
+  .lb-close{top:16px;right:18px;width:42px;height:42px;border-radius:100px;font-size:21px}
+  .lb-nav{top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:100px;font-size:24px}
+  .lb-prev{left:14px}.lb-next{right:14px}
+  .lb-count{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:rgba(255,255,255,.8);font-size:12px;letter-spacing:1.5px}
+
+  @media(min-width:600px){
+    .header{padding-left:28px;padding-right:28px}
+    .hero{padding-left:28px;padding-right:28px}
+    .arch{aspect-ratio:16/10}
+  }
+
+
+  /* ===== SELECTOR DE CASA ===== */
+  .house-pick{padding:4px 18px 2px;max-width:1120px;margin:0 auto}
+  .house-pick-label{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:2px 2px 12px}
+  .house-grid{display:grid;grid-template-columns:1fr;gap:11px}
+  .house-card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:14px;transition:all 0.24s cubic-bezier(0.22,1,0.36,1)}
+  .house-card:hover{border-color:var(--line-2)}
+  .house-card.on{border-color:var(--ink);box-shadow:0 14px 34px -20px rgba(58,51,43,0.45)}
+  .house-thumb{width:54px;height:62px;border-radius:27px 27px 10px 10px;flex-shrink:0;overflow:hidden;position:relative;background:linear-gradient(150deg,#c9bba6,#8f7f68)}
+  .house-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .house-cn{font-family:'Fraunces',serif;font-size:19px;font-weight:500;color:var(--ink);line-height:1.1}
+  .house-cz{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .house-cap{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.2px}
+  .house-card .tick{margin-left:auto;width:24px;height:24px;border-radius:100px;border:1.5px solid var(--line-2);display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px;flex-shrink:0;transition:all .2s}
+  .house-card.on .tick{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+  /* amenity chips (tu casa) */
+  .amen{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 20px}
+  .amen span{font-size:12px;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:100px;padding:6px 12px;font-weight:500}
+  .cap-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+  .cap-pill{font-size:12.5px;color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:100px;padding:6px 13px;font-weight:600}
+  .addr-line{font-size:13px;color:var(--ink-soft);margin:-6px 2px 18px;display:flex;gap:7px;align-items:flex-start}
+  .addr-line a{color:var(--gold);font-weight:600;text-decoration:none;white-space:nowrap}
+
+  /* ===== DESKTOP / LAPTOP ===== */
+  .topnav{display:none}
+  @media(min-width:900px){
+    body{padding-bottom:0}
+    .bottomnav{display:none}
+    .header{padding:16px 40px}
+    .topnav{display:flex;gap:2px;align-items:center}
+    .topnav button{background:transparent;border:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);padding:9px 14px;border-radius:100px;cursor:pointer;transition:all .2s}
+    .topnav button.on{background:var(--ink);color:var(--paper)}
+    .topnav button:hover:not(.on){color:var(--ink)}
+    .section,.hero,.quick,.nav-list,.map-legend,.house-pick{max-width:1120px}
+    .hero{padding-top:34px}
+    .arch{aspect-ratio:21/9;border-radius:48px 48px var(--r-card) var(--r-card)}
+    .hero-title{font-size:58px}
+    .hero-sub{font-size:16px;max-width:560px}
+    .house-grid{grid-template-columns:1fr 1fr 1fr}
+    .quick-row{max-width:620px;margin:0 auto}
+    .nav-list{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .spots-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .spots-grid .spot{margin-bottom:0}
+    #spots-comer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    #spots-comer .spot{margin-bottom:0}
+    .dish-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .dish-grid .dish{margin-bottom:0}
+    #leaflet-map{height:62vh}
+    .welcome p{font-size:22px}
+  }
+  @media(min-width:1280px){
+    .section,.hero,.quick,.nav-list,.map-legend,.house-pick{max-width:1200px}
+    .hero-title{font-size:66px}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a class="brand" href="#" onclick="go('inicio');return false;">
+    <div class="brand-name serif">Lohr Collection</div>
+    <div class="brand-sub">Guía de huéspedes · Mérida</div>
+  </a>
+  <nav class="topnav">
+    <button data-view="inicio" class="on" onclick="go('inicio')"><span class="lang-es">Inicio</span><span class="lang-en">Home</span></button>
+    <button data-view="casa" onclick="go('casa')"><span class="lang-es">Tu casa</span><span class="lang-en">Your house</span></button>
+    <button data-view="hacer" onclick="go('hacer')"><span class="lang-es">Qué hacer</span><span class="lang-en">To do</span></button>
+    <button data-view="comer" onclick="go('comer')"><span class="lang-es">Comer</span><span class="lang-en">Eat</span></button>
+    <button data-view="mapa" onclick="go('mapa')"><span class="lang-es">Mapa</span><span class="lang-en">Map</span></button>
+    <button data-view="casa" onclick="go('servicios')"><span class="lang-es">Servicios</span><span class="lang-en">Services</span></button>
+    <button data-view="casa" onclick="go('faq')">FAQ</button>
+  </nav>
+  <div class="lang-seg">
+    <button id="btn-es" class="on" onclick="setLang('es')">ES</button>
+    <button id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<!-- ===== INICIO ===== -->
+<div class="view active" id="view-inicio">
+
+  <div class="hero">
+    <div class="arch">
+      <img id="hero-img" src="" alt="" onerror="this.remove()">
+      <div class="arch-ph"><div class="ph-ico">✦</div><div class="ph-txt">Lohr Collection</div></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow"><span class="lang-es">Bienvenido a</span><span class="lang-en">Welcome to</span></div>
+        <div class="hero-title serif" id="hero-title">Lohr Collection</div>
+        <div class="hero-sub" id="hero-tagline"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="house-pick">
+    <div class="house-pick-label"><span class="lang-es">Elige tu casa</span><span class="lang-en">Choose your house</span></div>
+    <div class="house-grid" id="house-grid"></div>
+  </div>
+
+  <div class="welcome" style="max-width:1120px;margin:0 auto;padding-left:18px;padding-right:18px">
+    <p id="welcome-line"></p>
+  </div>
+
+  <div class="quick">
+    <div class="quick-row">
+      <button class="quick-btn" onclick="go('casa')"><span class="qi">🏠</span><span class="qt"><span class="lang-es">Tu casa</span><span class="lang-en">Your house</span></span></button>
+      <button class="quick-btn" onclick="go('mapa')"><span class="qi">📍</span><span class="qt"><span class="lang-es">Cómo llegar</span><span class="lang-en">Get there</span></span></button>
+      <button class="quick-btn wa" onclick="openWA()"><span class="qi">💬</span><span class="qt">WhatsApp</span></button>
+    </div>
+  </div>
+
+  <div class="nav-list">
+    <button class="nav-item" onclick="go('casa')"><div class="nav-thumb"><div class="np">🏠</div></div><div class="nav-text"><div class="nav-title serif"><span class="lang-es">Tu casa</span><span class="lang-en">Your house</span></div><div class="nav-sub"><span class="lang-es">WiFi, accesos, alberca y salida</span><span class="lang-en">WiFi, access, pool and checkout</span></div></div><div class="nav-arrow">›</div></button>
+    <button class="nav-item" onclick="go('hacer')"><div class="nav-thumb"><div class="np">🗺️</div></div><div class="nav-text"><div class="nav-title serif"><span class="lang-es">Qué hacer</span><span class="lang-en">What to do</span></div><div class="nav-sub"><span class="lang-es">Centro, cenotes, ruinas y pueblos</span><span class="lang-en">Downtown, cenotes, ruins and towns</span></div></div><div class="nav-arrow">›</div></button>
+    <button class="nav-item" onclick="go('comer')"><div class="nav-thumb"><div class="np">🍽️</div></div><div class="nav-text"><div class="nav-title serif"><span class="lang-es">Dónde comer</span><span class="lang-en">Where to eat</span></div><div class="nav-sub"><span class="lang-es">Restaurantes y platillos yucatecos</span><span class="lang-en">Restaurants and Yucatecan dishes</span></div></div><div class="nav-arrow">›</div></button>
+    <button class="nav-item" onclick="go('servicios')"><div class="nav-thumb"><div class="np">✨</div></div><div class="nav-text"><div class="nav-title serif"><span class="lang-es">Servicios</span><span class="lang-en">Services</span></div><div class="nav-sub"><span class="lang-es">Chef, masaje, transporte y limpieza</span><span class="lang-en">Chef, massage, transport and cleaning</span></div></div><div class="nav-arrow">›</div></button>
+  </div>
+
+  <div class="foot"><div class="foot-brand serif">Lohr <em>Collection</em></div><div class="foot-sub" data-house-name>Mérida, Yucatán</div></div>
+</div>
+
+<!-- ===== TU CASA ===== -->
+<div class="view" id="view-casa">
+  <div class="section">
+    <div class="page-eyebrow"><span class="lang-es">Tu casa</span><span class="lang-en">Your house</span></div>
+    <div class="page-title serif" id="casa-title"></div>
+    <div class="page-intro"><span class="lang-es">Todo lo que necesitas saber de tu estancia.</span><span class="lang-en">Everything you need for your stay.</span></div>
+    <div class="note"><strong>Nota Avi/Ana:</strong> <span class="lang-es">el WiFi, el código de acceso y la hora de salida están como «por definir». Reemplácenlos por los reales de cada casa en el objeto HOUSES.</span><span class="lang-en">WiFi, access code and checkout time are placeholders. Replace them per house.</span></div>
+    <div id="casa-dynamic"></div>
+    <div class="foot"><div class="foot-brand serif">Lohr <em>Collection</em></div><div class="foot-sub" data-house-name></div></div>
+  </div>
+</div>
+<div class="view" id="view-hacer">
+  <div class="section">
+    <div class="page-eyebrow"><span class="lang-es">Qué hacer</span><span class="lang-en">What to do</span></div>
+    <div class="page-title serif"><span class="lang-es">Yucatán, <em>desde adentro</em></span><span class="lang-en">Yucatán, <em>from within</em></span></div>
+    <div class="page-intro"><span class="lang-es">Todo lo que amamos, organizado por categoría.</span><span class="lang-en">All we love, organized by category.</span></div>
+
+    <div class="chips">
+      <button class="chip" onclick="jumpTo('g-antes',this)"><span class="lang-es">Antes de viajar</span><span class="lang-en">Before you go</span></button>
+      <button class="chip" onclick="jumpTo('g-merida',this)">Mérida</button>
+      <button class="chip" onclick="jumpTo('g-arqueo',this)"><span class="lang-es">Arqueológicos</span><span class="lang-en">Ruins</span></button>
+      <button class="chip" onclick="jumpTo('g-cenotes',this)">Cenotes</button>
+      <button class="chip" onclick="jumpTo('g-haciendas',this)">Haciendas</button>
+      <button class="chip" onclick="jumpTo('g-pueblos',this)"><span class="lang-es">Pueblos Mágicos</span><span class="lang-en">Magical Towns</span></button>
+      <button class="chip" onclick="jumpTo('g-playas',this)"><span class="lang-es">Playas</span><span class="lang-en">Beaches</span></button>
+      <button class="chip" onclick="jumpTo('g-ninos',this)"><span class="lang-es">Con niños</span><span class="lang-en">With kids</span></button>
+    </div>
+
+    <div class="group" id="g-antes">
+      <div class="group-head"><div class="group-icon">🧭</div><div><div class="group-title serif"><span class="lang-es">Antes de viajar</span><span class="lang-en">Before you go</span></div><div class="group-desc"><span class="lang-es">Lo que conviene saber para moverte por Yucatán</span><span class="lang-en">What's worth knowing to get around</span></div></div></div>
+      <div class="tip-card"><div class="tip-card-head"><div class="tip-card-icon">☀️</div><div class="tip-card-title serif"><span class="lang-es">Clima y mejor época</span><span class="lang-en">Weather & best season</span></div></div><div class="tip-card-body"><span class="lang-es">Yucatán es cálido todo el año. La temporada más agradable va de <strong>noviembre a marzo</strong>. De abril a junio hace bastante calor; de junio a octubre puede llover por las tardes. Trae ropa ligera, sombrero y bloqueador.</span><span class="lang-en">Yucatán is warm year-round. The most pleasant season is <strong>November to March</strong>. April–June gets hot; June–October brings afternoon rain. Bring light clothes, a hat and sunscreen.</span></div></div>
+      <div class="tip-card"><div class="tip-card-head"><div class="tip-card-icon">🚗</div><div class="tip-card-title serif"><span class="lang-es">Cómo moverte</span><span class="lang-en">Getting around</span></div></div><div class="tip-card-body"><span class="lang-es">En la ciudad, <strong>Uber y DiDi</strong> son baratos y confiables. Para cenotes, ruinas y pueblos conviene <strong>rentar coche</strong> o pedirnos un <strong>conductor privado</strong> (míralo en Servicios). Las carreteras son seguras.</span><span class="lang-en">In the city, <strong>Uber and DiDi</strong> are cheap and reliable. For cenotes, ruins and towns it's best to <strong>rent a car</strong> or ask us for a <strong>private driver</strong> (see Services). The roads are safe.</span></div></div>
+      <div class="tip-card"><div class="tip-card-head"><div class="tip-card-icon">💧</div><div class="tip-card-title serif"><span class="lang-es">Qué llevar a un cenote</span><span class="lang-en">What to bring to a cenote</span></div></div><div class="tip-card-body"><span class="lang-es">Traje de baño, toalla, sandalias y <strong>bloqueador biodegradable</strong> (muchos cenotes solo permiten ese, para cuidar el agua). A veces piden ducharte antes. Lleva efectivo: muchos no aceptan tarjeta.</span><span class="lang-en">Swimsuit, towel, sandals and <strong>biodegradable sunscreen</strong> (many cenotes only allow that type). Some ask you to shower first. Bring cash: many don't take cards.</span></div></div>
+      <div class="tip-card"><div class="tip-card-head"><div class="tip-card-icon">💵</div><div class="tip-card-title serif"><span class="lang-es">Efectivo y propinas</span><span class="lang-en">Cash & tips</span></div></div><div class="tip-card-body"><span class="lang-es">En la ciudad casi todo es con tarjeta, pero para cenotes, mercados y pueblos lleva <strong>efectivo en pesos</strong>. Propina en restaurantes: 10–15%.</span><span class="lang-en">In the city almost everything takes cards, but for cenotes, markets and towns bring <strong>cash in pesos</strong>. Restaurant tips: 10–15%.</span></div></div>
+    </div>
+
+    <div class="group" id="g-merida">
+      <div class="group-head"><div class="group-icon">🏛️</div><div><div class="group-title serif"><span class="lang-es">En Mérida</span><span class="lang-en">In Mérida</span></div><div class="group-desc"><span class="lang-es">A minutos de la casa, caminando o en un Uber corto</span><span class="lang-en">Minutes from the house</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/plaza-grande.jpg" alt="Plaza Grande y Catedral" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Plaza Grande y Catedral</div><div class="spot-zone">Centro</div></div><div class="spot-desc"><span class="lang-es">La catedral más antigua de México (1561), sobre un templo maya. Entrada libre.</span><span class="lang-en">The oldest cathedral in Mexico (1561), over a Mayan temple. Free entry.</span></div><div class="spot-meta"><span class="spot-tag">6am–12pm · 4:30–8pm</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/parque-santa-lucia.jpg" alt="Parque Santa Lucía" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Parque Santa Lucía</div><div class="spot-zone">Centro</div></div><div class="spot-desc"><span class="lang-es">Terrazas y ambiente de barrio. Jueves 9pm: baile tradicional yucateco.</span><span class="lang-en">Terraces and neighborhood feel. Thursdays 9pm: traditional Yucatecan dance.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Jueves 9pm</span><span class="lang-en">Thu 9pm</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Ve un jueves para el baile y cena en una terraza.</span><span class="lang-en">Go on a Thursday for the dance and dine on a terrace.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/paseo-de-montejo.jpg" alt="Paseo de Montejo" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Paseo de Montejo</div><div class="spot-zone">Centro</div></div><div class="spot-desc"><span class="lang-es">La avenida principal, inspirada en los Campos Elíseos. Domingos sin tráfico 8am–mediodía.</span><span class="lang-en">The main avenue, inspired by the Champs-Élysées. Car-free Sundays 8am–noon.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Domingo AM</span><span class="lang-en">Sunday AM</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/gran-museo-mundo-maya.jpg" alt="Gran Museo del Mundo Maya" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Gran Museo del Mundo Maya</div><div class="spot-zone">≈ 15 min</div></div><div class="spot-desc"><span class="lang-es">Museo de clase mundial sobre cultura maya. Entrada $100. Luz y sonido a las 9pm.</span><span class="lang-en">World-class Maya culture museum. Entry $100. Light & sound at 9pm.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Jue–Dom 10–17h</span><span class="lang-en">Thu–Sun 10–5</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/mercado-lucas-de-galvez.jpg" alt="Mercado Lucas de Gálvez" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Mercado Lucas de Gálvez</div><div class="spot-zone">Centro</div></div><div class="spot-desc"><span class="lang-es">El mercado tradicional. Caótico y auténtico: cochinita, panuchos y frutas locales a precio de barrio.</span><span class="lang-en">The traditional market. Chaotic and authentic: cochinita, panuchos and local fruit at local prices.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Mañanas</span><span class="lang-en">Mornings</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-arqueo">
+      <div class="group-head"><div class="group-icon">🗿</div><div><div class="group-title serif"><span class="lang-es">Sitios arqueológicos</span><span class="lang-en">Archaeological sites</span></div><div class="group-desc"><span class="lang-es">Abren todos los días 8–17h. Última entrada 16h</span><span class="lang-en">Open daily 8–5. Last entry 4pm</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/uxmal.jpg" alt="Uxmal" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Uxmal</div><div class="spot-zone">≈ 1h 15min</div></div><div class="spot-desc"><span class="lang-es">Para muchos, la zona más bella de Yucatán. Arquitectura Puuc, menos concurrida que Chichén.</span><span class="lang-en">For many, the most beautiful site in Yucatán. Puuc architecture, less crowded than Chichén.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">8–17h</span><span class="lang-en">8–5</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Nuestra favorita. Te coordinamos transporte privado — míralo en Servicios.</span><span class="lang-en">Our favorite. We can arrange private transport — see Services.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/chichen-itza.jpg" alt="Chichén Itzá" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Chichén Itzá</div><div class="spot-zone">≈ 1h 45min</div></div><div class="spot-desc"><span class="lang-es">Una de las nuevas maravillas del mundo. Imperdible. Combínala con Valladolid o un cenote.</span><span class="lang-en">One of the new wonders of the world. A must. Combine with Valladolid or a cenote.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">8–17h</span><span class="lang-en">8–5</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/dzibilchaltun.jpg" alt="Dzibilchaltún" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Dzibilchaltún</div><div class="spot-zone">≈ 30 min</div></div><div class="spot-desc"><span class="lang-es">La más cercana. Ruinas con el Cenote Xlacah abierto para nadar. Ideal para una mañana.</span><span class="lang-en">The closest. Ruins with the open Cenote Xlacah for swimming. Ideal for a morning.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Trae traje de baño: nadas en el cenote después de las ruinas.</span><span class="lang-en">Bring a swimsuit: swim in the cenote after the ruins.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/ek-balam.jpg" alt="Ek Balam" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Ek Balam</div><div class="spot-zone">≈ 2h 30min</div></div><div class="spot-desc"><span class="lang-es">Ruinas donde todavía puedes subir la pirámide principal. Cerca de Valladolid.</span><span class="lang-en">Ruins where you can still climb the main pyramid. Near Valladolid.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-cenotes">
+      <div class="group-head"><div class="group-icon">💧</div><div><div class="group-title serif">Cenotes</div><div class="group-desc"><span class="lang-es">Pozas de agua dulce turquesa, sagradas para los mayas</span><span class="lang-en">Turquoise freshwater pools, sacred to the Maya</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/cenotes-homun.jpg" alt="Cenotes de Homún" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Cenotes de Homún</div><div class="spot-zone">≈ 1h</div></div><div class="spot-desc"><span class="lang-es">Un pueblo con ~300 cenotes. Se recorren en mototaxi (~$300 por hasta 4 personas). Sin reservación: al llegar, un conductor te ofrece el tour.</span><span class="lang-en">A village with ~300 cenotes. Toured by moto-taxi (~$300 for up to 4). No booking: a driver offers you the tour on arrival.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Sin reserva</span><span class="lang-en">No booking</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">De lo más auténtico y económico. Lleva efectivo y bloqueador biodegradable.</span><span class="lang-en">Authentic and affordable. Bring cash and biodegradable sunscreen.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/cenotes-mucuyche.jpg" alt="Cenotes Hacienda Mucuyché" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Cenotes Hacienda Mucuyché</div><div class="spot-zone">≈ 50 min</div></div><div class="spot-desc"><span class="lang-es">Recorrido guiado por una hacienda restaurada y dos cenotes increíbles. Reserva requerida.</span><span class="lang-en">Guided tour through a restored hacienda and two incredible cenotes. Reservation required.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Adultos $590</span><span class="lang-en">Adults $590</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Reserva al (999) 547 6087.</span><span class="lang-en">Book at (999) 547 6087.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/cenotes-cuzama.jpg" alt="Cenotes de Cuzamá" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Cenotes de Cuzamá</div><div class="spot-zone">≈ 1h</div></div><div class="spot-desc"><span class="lang-es">Tres cenotes que recorres en carreta tirada por caballo sobre viejos rieles del henequén.</span><span class="lang-en">Three cenotes reached on a horse-drawn cart along old henequén rails.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/cenote-ik-kil.jpg" alt="Cenote Ik Kil" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Cenote Ik Kil</div><div class="spot-zone">≈ 1h 45min</div></div><div class="spot-desc"><span class="lang-es">El famoso cenote circular junto a Chichén, con lianas hasta el agua. Entrada ~$80. Ve antes de las 11:30.</span><span class="lang-en">The famous circular cenote next to Chichén, vines to the water. Entry ~$80. Go before 11:30.</span></div><div class="spot-meta"><span class="spot-tag">9–17h</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-haciendas">
+      <div class="group-head"><div class="group-icon">🏰</div><div><div class="group-title serif">Haciendas</div><div class="group-desc"><span class="lang-es">Las casonas del henequén, el "oro verde"</span><span class="lang-en">The henequén estates, the "green gold"</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/hacienda-sotuta-de-peon.jpg" alt="Hacienda Sotuta de Peón" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Hacienda Sotuta de Peón</div><div class="spot-zone">≈ 45 min</div></div><div class="spot-desc"><span class="lang-es">Hacienda viva que aún produce henequén. Casa principal, proceso de la fibra, "truck" tirado por mula y el Cenote Dzul-Ha. 3 horas.</span><span class="lang-en">A living hacienda still producing henequén. Main house, fiber process, mule-pulled "truck" and Cenote Dzul-Ha. 3 hours.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Adultos $815</span><span class="lang-en">Adults $815</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Ideal con niños: el cenote tiene escaleras y acceso fácil. Reserva al 941 6441.</span><span class="lang-en">Great with kids: the cenote has stairs and easy access. Book at 941 6441.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/hacienda-yaxcopoil.jpg" alt="Hacienda Yaxcopoil" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Hacienda Yaxcopoil</div><div class="spot-zone">≈ 40 min</div></div><div class="spot-desc"><span class="lang-es">Una hacienda histórica enorme, casi detenida en el tiempo. Preciosa para recorrer su arquitectura.</span><span class="lang-en">A vast historic hacienda, almost frozen in time. Beautiful to wander its architecture.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/hacienda-teya.jpg" alt="Hacienda Teya" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Hacienda Teya</div><div class="spot-zone">≈ 20 min</div></div><div class="spot-desc"><span class="lang-es">De las primeras restauradas. Hoy es sobre todo un restaurante de cocina yucateca en un entorno precioso.</span><span class="lang-en">One of the first restored. Today mainly a Yucatecan restaurant in a lovely setting.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-pueblos">
+      <div class="group-head"><div class="group-icon">🎨</div><div><div class="group-title serif"><span class="lang-es">Pueblos Mágicos</span><span class="lang-en">Magical Towns</span></div><div class="group-desc"><span class="lang-es">Yucatán tiene siete. Estos son imprescindibles</span><span class="lang-en">Yucatán has seven. These are essential</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/izamal.jpg" alt="Izamal" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Izamal</div><div class="spot-zone">≈ 1h</div></div><div class="spot-desc"><span class="lang-es">La "Ciudad Amarilla": todo su centro pintado de amarillo. No te pierdas el Convento de San Antonio y come en "Kinich".</span><span class="lang-en">The "Yellow City": its whole center painted yellow. Don't miss the San Antonio Convent and eat at "Kinich".</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Pueblo Mágico</span><span class="lang-en">Magical Town</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Kinich es de la mejor comida yucateca de la región.</span><span class="lang-en">Kinich has some of the best Yucatecan food around.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/valladolid.jpg" alt="Valladolid" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Valladolid</div><div class="spot-zone">≈ 1h 30min</div></div><div class="spot-desc"><span class="lang-es">Ciudad colonial preciosa (1543). Camina la Calzada de los Frailes y báñate en el Cenote Zací, dentro del pueblo.</span><span class="lang-en">A beautiful colonial town (1543). Walk the Calzada de los Frailes and swim in Cenote Zací, right in town.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Pueblo Mágico</span><span class="lang-en">Magical Town</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/mani.jpg" alt="Maní" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Maní</div><div class="spot-zone">≈ 1h 15min</div></div><div class="spot-desc"><span class="lang-es">El más ligado a la cultura y la historia. Su ex-convento, las abejas meliponas y los talleres de bordado.</span><span class="lang-en">The most tied to culture and history. Its former convent, melipona bees and embroidery workshops.</span></div><div class="spot-meta"><span class="spot-tag"><span class="lang-es">Pueblo Mágico</span><span class="lang-en">Magical Town</span></span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-playas">
+      <div class="group-head"><div class="group-icon">🏖️</div><div><div class="group-title serif"><span class="lang-es">Playas</span><span class="lang-en">Beaches</span></div><div class="group-desc"><span class="lang-es">La costa del Golfo, a menos de una hora</span><span class="lang-en">The Gulf coast, under an hour away</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/progreso.jpg" alt="Progreso" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Progreso</div><div class="spot-zone">≈ 30 min</div></div><div class="spot-desc"><span class="lang-es">La playa más cercana. Malecón con restaurantes y beach clubs (Silcer, Kokomo). Come en Crabster o Almadía.</span><span class="lang-en">The closest beach. A boardwalk with restaurants and beach clubs (Silcer, Kokomo). Eat at Crabster or Almadía.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/celestun.jpg" alt="Celestún" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Celestún</div><div class="spot-zone">≈ 1h 30min</div></div><div class="spot-desc"><span class="lang-es">Pueblo pesquero famoso por sus flamencos. Paseo en lancha por los manglares. Temporada: nov–abr.</span><span class="lang-en">A fishing village famous for flamingos. Boat tour through the mangroves. Season: Nov–Apr.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">La lancha se cobra por barco, no por persona. Júntate con otros.</span><span class="lang-en">The boat is priced per boat, not per person. Join with others.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/sisal.jpg" alt="Sisal" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Sisal</div><div class="spot-zone">≈ 1h</div></div><div class="spot-desc"><span class="lang-es">Pueblo Mágico costero, tranquilo y con playas vírgenes. Más relajado que Progreso.</span><span class="lang-en">A coastal Magical Town, quiet with pristine beaches. More laid-back than Progreso.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="group" id="g-ninos">
+      <div class="group-head"><div class="group-icon">👨‍👩‍👧</div><div><div class="group-title serif"><span class="lang-es">Con niños</span><span class="lang-en">With kids</span></div><div class="group-desc"><span class="lang-es">Lo más fácil y divertido para la familia</span><span class="lang-en">The easiest and most fun for the family</span></div></div></div>
+      <div class="spots-grid">
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/hacienda-sotuta-de-peon.jpg" alt="Hacienda Sotuta de Peón" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Hacienda Sotuta de Peón</div><div class="spot-zone">≈ 45 min</div></div><div class="spot-desc"><span class="lang-es">El paseo en "truck" tirado por mula encanta a los niños, y el Cenote Dzul-Ha tiene escaleras y acceso fácil.</span><span class="lang-en">The mule-pulled "truck" ride delights kids, and Cenote Dzul-Ha has stairs and easy access.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/cenotes-santa-barbara.jpg" alt="Cenotes de Santa Bárbara" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Cenotes de Santa Bárbara</div><div class="spot-zone">≈ 45 min</div></div><div class="spot-desc"><span class="lang-es">Cuatro cenotes conectados por un trenecito. Muy cómodo, con restaurante. Fácil incluso con carriola.</span><span class="lang-en">Four cenotes linked by a little train. Very comfortable, with a restaurant. Easy even with a stroller.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">El más cómodo para familias: trenecito y elevador al último cenote.</span><span class="lang-en">The most comfortable for families: a train and elevator to the last cenote.</span></div></div></div>
+      <div class="spot"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/gran-museo-mundo-maya.jpg" alt="Gran Museo del Mundo Maya" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Gran Museo del Mundo Maya</div><div class="spot-zone">≈ 15 min</div></div><div class="spot-desc"><span class="lang-es">Museo moderno e interactivo, con aire acondicionado. Bueno para una tarde de calor.</span><span class="lang-en">A modern, interactive museum with A/C. Good for a hot afternoon.</span></div><div class="spot-meta"><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="foot"><div class="foot-brand serif">LOHR <em>Collection</em></div><div class="foot-sub">Paseo Santiago</div></div>
+  </div>
+</div>
+
+<!-- ===== DÓNDE COMER ===== --><div class="view" id="view-comer">
+  <div class="section">
+    <div class="page-eyebrow"><span class="lang-es">Dónde comer</span><span class="lang-en">Where to eat</span></div>
+    <div class="page-title serif"><span class="lang-es">Los sabores <em>de aquí</em></span><span class="lang-en">The flavors <em>of here</em></span></div>
+    <div class="page-intro"><span class="lang-es">De la cochinita de un mercado a la mesa de un chef.</span><span class="lang-en">From market cochinita to a chef's table.</span></div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('restaurantes',this)"><span class="lang-es">Restaurantes</span><span class="lang-en">Restaurants</span></button>
+      <button class="tab" onclick="switchTab('comida',this)"><span class="lang-es">Qué es cada platillo</span><span class="lang-en">The dishes</span></button>
+    </div>
+
+    <div class="tabpane on" id="tab-restaurantes">
+      <div class="chips" id="filter-comer">
+        <button class="chip on" onclick="filt('comer','all',this)"><span class="lang-es">Todo</span><span class="lang-en">All</span></button>
+        <button class="chip" onclick="filt('comer','yucateca',this)"><span class="lang-es">Yucateca</span><span class="lang-en">Yucatecan</span></button>
+        <button class="chip" onclick="filt('comer','contemporanea',this)"><span class="lang-es">Contemporánea</span><span class="lang-en">Contemporary</span></button>
+        <button class="chip" onclick="filt('comer','internacional',this)"><span class="lang-es">Internacional</span><span class="lang-en">International</span></button>
+        <button class="chip" onclick="filt('comer','cafe',this)"><span class="lang-es">Café</span><span class="lang-en">Coffee</span></button>
+        <button class="chip" onclick="filt('comer','cantina',this)"><span class="lang-es">Cantinas</span><span class="lang-en">Cantinas</span></button>
+      </div>
+      <div id="spots-comer">
+        <div class="spot" data-cat="yucateca"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-micaela.jpg" alt="Micaela Mar y Leña" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Micaela Mar y Leña</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Mariscos y carnes a la leña. Uno de los favoritos del centro.</span><span class="lang-en">Wood-fired seafood and meats. A downtown favorite.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="yucateca"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-chaya-maya.jpg" alt="La Chaya Maya" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">La Chaya Maya</div><div class="spot-zone">≈ 6 min</div></div><div class="spot-desc"><span class="lang-es">Cocina yucateca tradicional, un clásico. Cochinita, papadzules, sopa de lima.</span><span class="lang-en">Traditional Yucatecan cooking, a classic. Cochinita, papadzules, lime soup.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Perfecto para tu primera comida yucateca. Pide sopa de lima y cochinita.</span><span class="lang-en">Perfect for your first Yucatecan meal. Order lime soup and cochinita.</span></div></div></div>
+        <div class="spot" data-cat="yucateca"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-manjar-blanco.jpg" alt="Manjar Blanco" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Manjar Blanco</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Cocina yucateca casera y honesta. Sabores de familia.</span><span class="lang-en">Homestyle, honest Yucatecan cooking. Family flavors.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="yucateca"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-teya-santa-lucia.jpg" alt="Hacienda Teya Santa Lucía" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Hacienda Teya Santa Lucía</div><div class="spot-zone">≈ 5 min</div></div><div class="spot-desc"><span class="lang-es">Cocina yucateca en Parque Santa Lucía. Ambiente bonito y tradicional.</span><span class="lang-en">Yucatecan cooking at Parque Santa Lucía. Lovely, traditional setting.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="contemporanea"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-kuuk.jpg" alt="Kuuk" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Kuuk</div><div class="spot-zone">≈ 12 min</div></div><div class="spot-desc"><span class="lang-es">Alta cocina yucateca de degustación, en una mansión. Para una noche especial.</span><span class="lang-en">Yucatecan tasting-menu fine dining in a mansion. For a special night.</span></div><div class="spot-meta"><span class="spot-tag price">$$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Reserva con anticipación. La experiencia gastronómica más completa de Mérida.</span><span class="lang-en">Book well ahead. The most complete dining experience in Mérida.</span></div></div></div>
+        <div class="spot" data-cat="contemporanea"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-picheta.jpg" alt="Picheta" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Picheta</div><div class="spot-zone">≈ 6 min</div></div><div class="spot-desc"><span class="lang-es">Cocina yucateca contemporánea frente a la Plaza Grande, con vista a la catedral.</span><span class="lang-en">Contemporary Yucatecan cooking facing the Plaza Grande, with cathedral views.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="contemporanea"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-apoala.jpg" alt="Apoala" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Apoala</div><div class="spot-zone">≈ 5 min</div></div><div class="spot-desc"><span class="lang-es">Cocina mexicana en Parque Santa Lucía, con terraza. Buen ambiente de noche.</span><span class="lang-en">Mexican cooking at Parque Santa Lucía, with a terrace. Great evening vibe.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="internacional"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-oliva.jpg" alt="Oliva Enoteca" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Oliva Enoteca</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Cocina italiana muy querida en Mérida. Conviene reservar.</span><span class="lang-en">Much-loved Italian cooking in Mérida. Reservations recommended.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="internacional"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-recova.jpg" alt="Recova" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Recova</div><div class="spot-zone">≈ 5 min</div></div><div class="spot-desc"><span class="lang-es">Cocina argentina y cortes, en Parque Santa Lucía.</span><span class="lang-en">Argentine cuisine and cuts, at Parque Santa Lucía.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="internacional"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-amaro.jpg" alt="Amaro" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Amaro</div><div class="spot-zone">≈ 6 min</div></div><div class="spot-desc"><span class="lang-es">Cocina mediterránea en un patio colonial precioso. Ideal para una cena tranquila.</span><span class="lang-en">Mediterranean cooking in a beautiful colonial patio. Ideal for a quiet dinner.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="cafe"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-soco.jpg" alt="Soco" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Soco</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Café y desayunos muy buenos. Un imperdible de la mañana.</span><span class="lang-en">Excellent coffee and breakfast. A morning must.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="cafe"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-tho.jpg" alt="Tho Aperitivo &amp; Concept Store" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Tho Aperitivo & Concept Store</div><div class="spot-zone">≈ 9 min</div></div><div class="spot-desc"><span class="lang-es">Café y concept store en Paseo de Montejo. Bueno para una pausa con estilo.</span><span class="lang-en">Coffee and concept store on Paseo de Montejo. Good for a stylish break.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="cafe"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-pan-koffee.jpg" alt="Pan &amp; Koffee" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Pan & Koffee</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Pan recién hecho y buen café. Sencillo y rico.</span><span class="lang-en">Fresh bread and good coffee. Simple and delicious.</span></div><div class="spot-meta"><span class="spot-tag price">$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+        <div class="spot" data-cat="cantina"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-negrita.jpg" alt="La Negrita Cantina" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">La Negrita Cantina</div><div class="spot-zone">≈ 7 min</div></div><div class="spot-desc"><span class="lang-es">Cantina yucateca con música y botana. Ambiente vivo, económico y local.</span><span class="lang-en">Yucatecan cantina with music and snacks. Lively, cheap and local.</span></div><div class="spot-meta"><span class="spot-tag price">$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div><div class="spot-tip"><strong><span class="lang-es">Tip de Ana</span><span class="lang-en">Ana's tip</span></strong><span class="lang-es">Ve por la tarde para el ambiente cantinero con música en vivo.</span><span class="lang-en">Go in the afternoon for the cantina vibe with live music.</span></div></div></div>
+        <div class="spot" data-cat="cantina"><div class="spot-img"><div class="sp-ph">▦</div><img src="assets/resto-salon-gallos.jpg" alt="Salón Gallos" loading="lazy" onerror="this.remove()"></div><div class="spot-body"><div class="spot-top"><div class="spot-name serif">Salón Gallos</div><div class="spot-zone">≈ 8 min</div></div><div class="spot-desc"><span class="lang-es">Cocina yucateca-libanesa, una mezcla muy de Mérida. Original y sabroso.</span><span class="lang-en">Yucatecan-Lebanese cooking, a very Mérida blend. Original and tasty.</span></div><div class="spot-meta"><span class="spot-tag price">$$$</span><a class="spot-link" href="#" onclick="event.stopPropagation()" target="_blank">Maps →</a></div></div></div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-comida">
+      <p class="page-intro" style="margin-top:-4px"><span class="lang-es">La cocina yucateca mezcla ingredientes mayas (achiote, naranja agria, chile habanero, pepita de calabaza) con influencias españolas y libanesas. Aquí te explicamos cada platillo para que pidas con confianza.</span><span class="lang-en">Yucatecan cuisine blends Mayan ingredients (achiote, bitter orange, habanero, pumpkin seed) with Spanish and Lebanese influences. Here's each dish, so you can order with confidence.</span></p>
+
+      <div class="dish-grid">
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/cochinita-pibil.jpg" alt="Cochinita pibil" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Cochinita pibil<span class="pron">co-chi-NEE-ta pee-BEEL</span></div><div class="dish-badge"><span class="lang-es">El icónico</span><span class="lang-en">The icon</span></div></div><div class="dish-desc"><span class="lang-es">El platillo más famoso de Yucatán. Cerdo adobado en <strong>achiote</strong> y <strong>naranja agria</strong>, envuelto en hoja de plátano y cocido bajo tierra ("pibil" significa "enterrado" en maya). Se sirve en tacos o tortas con <strong>cebolla morada encurtida</strong> y salsa de habanero.</span><span class="lang-en">Yucatán's most famous dish. Pork marinated in <strong>achiote</strong> and <strong>bitter orange</strong>, wrapped in banana leaf and cooked underground ("pibil" means "buried" in Mayan). Served in tacos or tortas with <strong>pickled red onion</strong> and habanero salsa.</span></div><div class="dish-note"><strong><span class="lang-es">Pruébalo en</span><span class="lang-en">Try it at</span></strong><span class="lang-es">La Chaya Maya, o un taco en el mercado.</span><span class="lang-en">La Chaya Maya, or a taco at the market.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/sopa-de-lima.jpg" alt="Sopa de lima" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Sopa de lima<span class="pron">SO-pa de LEE-ma</span></div><div class="dish-badge"><span class="lang-es">Para empezar</span><span class="lang-en">To start</span></div></div><div class="dish-desc"><span class="lang-es">Un caldo ligero de pollo o pavo aromatizado con <strong>lima yucateca</strong> (un cítrico local más suave que el limón), con pollo deshebrado y tiras de tortilla frita. Fresco y reconfortante.</span><span class="lang-en">A light chicken or turkey broth scented with <strong>Yucatecan lime</strong> (a milder local citrus), with shredded chicken and crispy tortilla strips. Fresh and comforting.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/panuchos.jpg" alt="Panuchos y salbutes" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Panuchos y salbutes<span class="pron">pa-NOO-chos · sal-BOO-tes</span></div><div class="dish-badge"><span class="lang-es">Antojitos</span><span class="lang-en">Street snacks</span></div></div><div class="dish-desc"><span class="lang-es">Los antojitos por excelencia. Tortillas de maíz fritas, con pavo o pollo deshebrado, lechuga, tomate, aguacate y cebolla. ¿La diferencia? El <strong>panucho</strong> lleva frijol adentro y es crujiente; el <strong>salbut</strong> no lleva frijol y es más suave.</span><span class="lang-en">The quintessential snacks. Fried corn tortillas with shredded turkey or chicken, lettuce, tomato, avocado and onion. The difference? The <strong>panucho</strong> has beans inside and is crunchy; the <strong>salbut</strong> has no beans and is softer.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/papadzules.jpg" alt="Papadzules" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Papadzules<span class="pron">pa-pad-ZOO-les</span></div><div class="dish-badge"><span class="lang-es">Herencia maya</span><span class="lang-en">Mayan heritage</span></div></div><div class="dish-desc"><span class="lang-es">Puro linaje maya: tortillas rellenas de <strong>huevo cocido</strong>, bañadas en una salsa de <strong>pepita de calabaza</strong> y coronadas con salsa de tomate. Suave, distinto a todo.</span><span class="lang-en">Pure Mayan lineage: tortillas filled with <strong>boiled egg</strong>, bathed in a <strong>pumpkin-seed</strong> sauce and topped with tomato sauce. Mild and unlike anything else.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/poc-chuc.jpg" alt="Poc chuc" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Poc chuc<span class="pron">pok CHOOK</span></div><div class="dish-badge"><span class="lang-es">A la parrilla</span><span class="lang-en">Grilled</span></div></div><div class="dish-desc"><span class="lang-es">Filete de cerdo marinado en <strong>naranja agria</strong> y asado, con cebolla, tomate, aguacate y habanero aparte. Ligero y jugoso — buena puerta de entrada a la cocina yucateca.</span><span class="lang-en">Pork filet marinated in <strong>bitter orange</strong> and grilled, with onion, tomato, avocado and habanero on the side. Light and juicy — a great gateway dish.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/queso-relleno.jpg" alt="Queso relleno" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Queso relleno<span class="pron">KE-so re-YE-no</span></div><div class="dish-badge"><span class="lang-es">Curiosidad</span><span class="lang-en">Curiosity</span></div></div><div class="dish-desc"><span class="lang-es">¿Qué hace un queso holandés en Yucatán? Una bola de <strong>queso Edam</strong> se vacía y se rellena de carne molida sazonada, bañada en dos salsas. Herencia del comercio del henequén con Europa.</span><span class="lang-en">What's a Dutch cheese doing in Yucatán? A ball of <strong>Edam cheese</strong> hollowed out and stuffed with seasoned ground meat, in two sauces. A legacy of the henequén trade with Europe.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/relleno-negro.jpg" alt="Relleno negro" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Relleno negro<span class="pron">re-YE-no NE-gro</span></div><div class="dish-badge"><span class="lang-es">Intenso</span><span class="lang-en">Bold</span></div></div><div class="dish-desc"><span class="lang-es">Un guiso de pavo casi negro, por el <strong>chilmole</strong> (chiles secos quemados). Sabor ahumado y profundo, con albóndiga de huevo. De los platillos más tradicionales.</span><span class="lang-en">An almost-black turkey stew, colored by <strong>chilmole</strong> (charred dried chiles). Deep, smoky flavor, with an egg meatball. One of the most traditional dishes.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/sikil-paak.jpg" alt="Sikil p&#x27;aak" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Sikil p'aak<span class="pron">see-KEEL PAAK</span></div><div class="dish-badge"><span class="lang-es">Para untar</span><span class="lang-en">To dip</span></div></div><div class="dish-desc"><span class="lang-es">Un dip prehispánico de <strong>pepita de calabaza</strong> con tomate asado, cebollín y cilantro. Se come con totopos. Vegano por naturaleza y delicioso.</span><span class="lang-en">A pre-Hispanic dip of <strong>pumpkin seed</strong> with roasted tomato, chives and cilantro. Eaten with chips. Naturally vegan and delicious.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/huevos-motulenos.jpg" alt="Huevos motuleños" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Huevos motuleños<span class="pron">WE-vos mo-tu-LE-ños</span></div><div class="dish-badge"><span class="lang-es">Desayuno</span><span class="lang-en">Breakfast</span></div></div><div class="dish-desc"><span class="lang-es">El desayuno yucateco por excelencia, del pueblo de Motul: tortilla frita con frijol, huevo estrellado, salsa de tomate, jamón, chícharos, <strong>plátano frito</strong> y queso.</span><span class="lang-en">The classic Yucatecan breakfast, from the town of Motul: fried tortilla with beans, fried egg, tomato sauce, ham, peas, <strong>fried plantain</strong> and cheese.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/marquesitas.jpg" alt="Marquesitas" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Marquesitas<span class="pron">mar-ke-SEE-tas</span></div><div class="dish-badge"><span class="lang-es">Postre callejero</span><span class="lang-en">Street dessert</span></div></div><div class="dish-desc"><span class="lang-es">El postre callejero de Mérida: un barquillo crujiente enrollado y relleno de <strong>queso de bola</strong> y cajeta, Nutella o mermelada. Dulce y salado a la vez. Búscalas de noche en las plazas.</span><span class="lang-en">Mérida's street dessert: a crispy rolled wafer filled with <strong>Edam cheese</strong> and cajeta, Nutella or jam. Sweet and salty at once. Find them at night in the plazas.</span></div></div>
+      <div class="dish"><div class="dish-img"><div class="sp-ph">▦</div><img src="assets/chile-habanero.jpg" alt="Chile habanero" loading="lazy" onerror="this.remove()"></div><div class="dish-head"><div class="dish-name serif">Chile habanero<span class="pron">a-ba-NE-ro</span></div><div class="dish-badge"><span class="lang-es">Cuidado 🌶️</span><span class="lang-en">Careful 🌶️</span></div></div><div class="dish-desc"><span class="lang-es">El chile emblemático de Yucatán, de los más <strong>picantes del mundo</strong>. Casi siempre se sirve aparte, en salsa o encurtido, para que tú decidas. Un poquito rinde mucho.</span><span class="lang-en">Yucatán's signature chile, one of the <strong>hottest in the world</strong>. Almost always served on the side, so you decide. A little goes a long way.</span></div></div>
+      </div>
+
+      <div class="note"><strong>Nota Avi/Ana:</strong> <span class="lang-es">pueden agregar/quitar platillos o vincular cada uno a un restaurante.</span></div>
+    </div>
+
+    <div class="foot"><div class="foot-brand serif">LOHR <em>Collection</em></div><div class="foot-sub">Paseo Santiago</div></div>
+  </div>
+</div>
+
+<!-- ===== SERVICIOS ===== -->
+<!-- ===== SERVICIOS ===== -->
+<div class="view" id="view-servicios">
+  <div class="section">
+    <div class="page-eyebrow"><span class="lang-es">Servicios Lohr</span><span class="lang-en">Lohr Services</span></div>
+    <div class="page-title serif"><span class="lang-es">Traemos la <em>experiencia</em> a la casa</span><span class="lang-en">We bring the <em>experience</em> home</span></div>
+    <div class="page-intro"><span class="lang-es">Si quieres, lo coordinamos por ti. Escríbele a Ana.</span><span class="lang-en">If you'd like, we coordinate it for you. Message Ana.</span></div>
+
+    <div class="service"><div class="service-head"><div class="service-name serif"><span class="lang-es">Chef privado</span><span class="lang-en">Private chef</span></div><div class="service-price"><span class="lang-es">desde $1,200</span><span class="lang-en">from $1,200</span></div></div><div class="service-desc"><span class="lang-es">Un desayuno yucateco o una cena de tres tiempos, en tu cocina.</span><span class="lang-en">A Yucatecan breakfast or three-course dinner, in your kitchen.</span></div></div>
+    <div class="service"><div class="service-head"><div class="service-name serif"><span class="lang-es">Masaje en casa</span><span class="lang-en">In-house massage</span></div><div class="service-price"><span class="lang-es">desde $1,800</span><span class="lang-en">from $1,800</span></div></div><div class="service-desc"><span class="lang-es">Terapéutico o de relajación, individual o en pareja, junto al patio.</span><span class="lang-en">Therapeutic or relaxation, solo or as a couple, by the patio.</span></div></div>
+    <div class="service"><div class="service-head"><div class="service-name serif"><span class="lang-es">Transporte privado</span><span class="lang-en">Private transport</span></div><div class="service-price"><span class="lang-es">desde $700</span><span class="lang-en">from $700</span></div></div><div class="service-desc"><span class="lang-es">Traslado al aeropuerto o día completo con conductor a cenotes y ruinas.</span><span class="lang-en">Airport transfer or full day with a driver to cenotes and ruins.</span></div></div>
+    <div class="service"><div class="service-head"><div class="service-name serif"><span class="lang-es">Limpieza diaria</span><span class="lang-en">Daily cleaning</span></div><div class="service-price">$600</div></div><div class="service-desc"><span class="lang-es">Tendido de camas, reposición de toallas y café, la casa siempre lista.</span><span class="lang-en">Bed making, fresh towels and coffee, the house always ready.</span></div></div>
+
+    <div style="text-align:center;margin-top:22px"><a class="wa-button" id="wa-serv" href="#" target="_blank">💬 <span class="lang-es">Coordinar con Ana</span><span class="lang-en">Arrange with Ana</span></a></div>
+    <div class="foot"><div class="foot-brand serif">Lohr <em>Collection</em></div><div class="foot-sub" data-house-name></div></div>
+  </div>
+</div>
+<div class="view" id="view-faq">
+  <div class="section">
+    <div class="page-eyebrow">FAQ</div>
+    <div class="page-title serif"><span class="lang-es">Preguntas <em>frecuentes</em></span><span class="lang-en">Common <em>questions</em></span></div>
+    <div class="page-intro"><span class="lang-es">Lo que más nos preguntan. Si no está aquí, escríbele a Ana.</span><span class="lang-en">What we're asked most. If it's not here, message Ana.</span></div>
+    <div class="note"><strong>Nota Avi/Ana:</strong> <span class="lang-es">ajusten respuestas a Paseo Santiago (agua, estacionamiento, etc.).</span></div>
+
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">1</span><span class="faq-text"><span class="lang-es">¿Puedo tomar agua de la llave?</span><span class="lang-en">Can I drink tap water?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Mejor no. Dejamos agua embotellada y garrafón para rellenar en la cocina. Si se acaba, avísanos.</span><span class="lang-en">Better not to. We leave bottled water and a refill jug in the kitchen. If it runs out, let us know.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">2</span><span class="faq-text"><span class="lang-es">¿Cómo me muevo por la ciudad?</span><span class="lang-en">How do I get around?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Uber y DiDi funcionan muy bien y son económicos. El centro es muy caminable. Para ir lejos te coordinamos transporte privado.</span><span class="lang-en">Uber and DiDi work well and are cheap. Downtown is very walkable. For farther trips we can arrange private transport.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">3</span><span class="faq-text"><span class="lang-es">¿Hay estacionamiento?</span><span class="lang-en">Is there parking?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">[Reemplazar por la respuesta real de Paseo Santiago.]</span><span class="lang-en">[Replace with the real answer for Paseo Santiago.]</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">4</span><span class="faq-text"><span class="lang-es">¿Cómo llego desde el aeropuerto?</span><span class="lang-en">Getting here from the airport?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Un Uber cuesta ~$250 y tarda unos 20 min. Si prefieres, te coordinamos un traslado privado de confianza.</span><span class="lang-en">An Uber is ~$250 and takes about 20 min. If you prefer, we can arrange a trusted private transfer.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">5</span><span class="faq-text"><span class="lang-es">¿Cuánto debo dar de propina?</span><span class="lang-en">How much should I tip?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">En restaurantes, 10–15% es lo normal. Es costumbre dejar algo también a quien te ayuda con el equipaje o el aseo.</span><span class="lang-en">At restaurants, 10–15% is normal. It's also customary to tip those who help with luggage or cleaning.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">6</span><span class="faq-text"><span class="lang-es">¿Es seguro Mérida?</span><span class="lang-en">Is Mérida safe?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Mérida es de las ciudades más seguras de México. Puedes caminar tranquilo de día y de noche por el centro.</span><span class="lang-en">Mérida is one of the safest cities in Mexico. You can walk comfortably day and night downtown.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">7</span><span class="faq-text"><span class="lang-es">¿Puedo hacer late checkout?</span><span class="lang-en">Can I do a late checkout?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Casi siempre se puede, según la siguiente reserva. Escríbele a Ana y lo vemos.</span><span class="lang-en">Usually possible, depending on the next booking. Message Ana and we'll see.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">8</span><span class="faq-text"><span class="lang-es">¿Qué hago si algo no funciona?</span><span class="lang-en">What if something isn't working?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">Escríbele a Ana por WhatsApp. Si es urgente (agua, luz, acceso), escribe <strong>"URGENTE"</strong> y te contactamos en minutos.</span><span class="lang-en">Message Ana on WhatsApp. If urgent (water, power, access), write <strong>"URGENTE"</strong> and we'll contact you within minutes.</span></div></div></div>
+    <div class="faq" onclick="toggleFaq(this)"><div class="faq-q"><span class="faq-num serif">9</span><span class="faq-text"><span class="lang-es">¿Mejor época para flamencos?</span><span class="lang-en">Best time for flamingos?</span></span><span class="faq-chevron">›</span></div><div class="faq-a"><div class="faq-inner"><span class="lang-es">En Celestún, de noviembre a abril. Para marzo empieza la migración.</span><span class="lang-en">In Celestún, November to April. Migration starts around March.</span></div></div></div>
+
+    <div class="foot"><div class="foot-brand serif">LOHR <em>Collection</em></div><div class="foot-sub">Paseo Santiago</div></div>
+  </div>
+</div>
+
+<!-- ===== MAPA ===== -->
+<!-- ===== MAPA ===== -->
+<div class="view" id="view-mapa">
+  <div class="section" style="padding-bottom:8px">
+    <div class="page-eyebrow"><span class="lang-es">Mapa</span><span class="lang-en">Map</span></div>
+    <div class="page-title serif"><span class="lang-es">Todo <em>en un lugar</em></span><span class="lang-en">Everything <em>in one place</em></span></div>
+    <div class="page-intro"><span class="lang-es">Las tres casas, los restaurantes y los lugares que recomendamos.</span><span class="lang-en">The three houses, restaurants and the places we recommend.</span></div>
+  </div>
+  <div class="map-legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#a67c48"></span><span class="lang-es">Casas Lohr</span><span class="lang-en">Lohr houses</span></div>
+    <div class="legend-item"><span class="legend-dot" style="background:#7d8a6a"></span><span class="lang-es">Qué hacer</span><span class="lang-en">To do</span></div>
+    <div class="legend-item"><span class="legend-dot" style="background:#b07d54"></span><span class="lang-es">Comer</span><span class="lang-en">Eat</span></div>
+  </div>
+  <div class="map-wrap"><div id="leaflet-map"></div></div>
+  <div class="map-note"><span class="lang-es">Los pines de las casas son aproximados; abre en Maps para la ubicación exacta.</span><span class="lang-en">House pins are approximate; open in Maps for the exact location.</span></div>
+  <div class="foot"><div class="foot-brand serif">Lohr <em>Collection</em></div><div class="foot-sub">Mérida, Yucatán</div></div>
+</div>
+
+<nav class="bottomnav">
+  <button data-view="inicio" class="on" onclick="go('inicio')"><span class="bn-icon">✦</span><span class="bn-label"><span class="lang-es">Inicio</span><span class="lang-en">Home</span></span></button>
+  <button data-view="casa" onclick="go('casa')"><span class="bn-icon">🏠</span><span class="bn-label"><span class="lang-es">Tu casa</span><span class="lang-en">House</span></span></button>
+  <button data-view="hacer" onclick="go('hacer')"><span class="bn-icon">🗺️</span><span class="bn-label"><span class="lang-es">Hacer</span><span class="lang-en">Do</span></span></button>
+  <button data-view="comer" onclick="go('comer')"><span class="bn-icon">🍽️</span><span class="bn-label"><span class="lang-es">Comer</span><span class="lang-en">Eat</span></span></button>
+  <button data-view="mapa" onclick="go('mapa')"><span class="bn-icon">📍</span><span class="bn-label"><span class="lang-es">Mapa</span><span class="lang-en">Map</span></span></button>
+</nav>
+
+<div class="lb" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lb-btn lb-close" type="button" aria-label="Cerrar" onclick="closeLightbox()">✕</button>
+  <button class="lb-btn lb-nav lb-prev" type="button" aria-label="Anterior" onclick="lbNav(-1)">‹</button>
+  <img class="lb-img" id="lb-img" src="" alt="">
+  <button class="lb-btn lb-nav lb-next" type="button" aria-label="Siguiente" onclick="lbNav(1)">›</button>
+  <div class="lb-count" id="lb-count"></div>
+</div>
+
+<script>
+  // ===== DATOS DE LAS CASAS (reales de Lohr Collection) =====
+  var HOUSES = {
+    "casa-lohr": {
+      name:"Casa Lohr", zone:"García Ginerés",
+      address:"Calle 25 #204, Col. García Ginerés, Mérida, Yucatán",
+      guests:4, bedrooms:2, baths:2, lat:20.9772, lng:-89.6355,
+      amenities:["WiFi","Cocina equipada","TV","Alberca","Terraza","Lavadora","Secadora"],
+      tagline_es:"Donde todo empezó — un refugio íntimo de diseño en García Ginerés.",
+      tagline_en:"Where it all began — an intimate design hideaway in García Ginerés.",
+      wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
+      ac:false, hero:"assets/casa-lohr-hero.jpg", thumb:"assets/casa-lohr.jpg",
+      gallery:["assets/casa-lohr-01.jpg","assets/casa-lohr-02.jpg","assets/casa-lohr-03.jpg","assets/casa-lohr-04.jpg","assets/casa-lohr-05.jpg","assets/casa-lohr-06.jpg","assets/casa-lohr-07.jpg","assets/casa-lohr-08.jpg"]
+    },
+    "vista-al-cielo": {
+      name:"Vista al Cielo", zone:"Centro",
+      address:"Calle 60 #445, Centro, Mérida, Yucatán",
+      guests:6, bedrooms:2, baths:2, lat:20.9728, lng:-89.6238,
+      amenities:["WiFi","Alberca","Jardín","Aire acondicionado"],
+      tagline_es:"Alberca, jardín y cielo abierto a un paso del Centro.",
+      tagline_en:"Pool, garden and open sky, steps from Centro.",
+      wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
+      ac:true, hero:"assets/vista-al-cielo-hero.jpg", thumb:"assets/vista-al-cielo.jpg",
+      gallery:["assets/vista-al-cielo-01.jpg","assets/vista-al-cielo-02.jpg","assets/vista-al-cielo-03.jpg","assets/vista-al-cielo-04.jpg","assets/vista-al-cielo-05.jpg","assets/vista-al-cielo-06.jpg","assets/vista-al-cielo-07.jpg","assets/vista-al-cielo-08.jpg"]
+    },
+    "paseo-santiago": {
+      name:"Paseo Santiago", zone:"Santiago",
+      address:"Calle 72 #510, Santiago, Mérida, Yucatán",
+      guests:12, bedrooms:4, baths:5, lat:20.9688, lng:-89.6295,
+      amenities:["WiFi","Cocina equipada","Aire acondicionado","Lavadora","Secadora","TV","Estacionamiento","Jardín","Alberca","Terraza","Plancha","Toallas"],
+      tagline_es:"Una casona de cuatro recámaras con alberca y terraza en el barrio de Santiago.",
+      tagline_en:"A four-bedroom casona with pool and terrace in the Santiago neighborhood.",
+      wifi_net:"«por definir»", wifi_pass:"«por definir»", code:"«por definir»", checkout:"11:00 am",
+      ac:true, hero:"assets/paseo-santiago-hero.jpg", thumb:"assets/paseo-santiago.jpg",
+      gallery:["assets/paseo-santiago-01.jpg","assets/paseo-santiago-02.jpg","assets/paseo-santiago-03.jpg","assets/paseo-santiago-04.jpg","assets/paseo-santiago-05.jpg","assets/paseo-santiago-06.jpg","assets/paseo-santiago-07.jpg","assets/paseo-santiago-08.jpg"]
+    }
+  };
+  var ORDER = ["casa-lohr","vista-al-cielo","paseo-santiago"];
+  var WA_NUMBER = "526621880471"; // Ana — reemplazar si aplica
+  var active = null;
+
+  var AMEN_ICON = {"WiFi":"📶","Cocina equipada":"🍳","TV":"📺","Alberca":"🏊","Terraza":"🌿",
+    "Lavadora":"🧺","Secadora":"🌬️","Aire acondicionado":"❄️","Jardín":"🌳","Estacionamiento":"🚗",
+    "Plancha":"👔","Toallas":"🧻"};
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function mapsLink(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);}
+
+  function buildHouseCards(){
+    var g=document.getElementById('house-grid'); g.innerHTML='';
+    ORDER.forEach(function(slug){
+      var h=HOUSES[slug];
+      var b=document.createElement('button');
+      b.className='house-card'; b.dataset.slug=slug;
+      b.onclick=function(){selectHouse(slug,true);};
+      b.innerHTML='<div class="house-thumb"><img src="'+h.thumb+'" alt="" onerror="this.remove()"></div>'+
+        '<div><div class="house-cn serif">'+esc(h.name)+'</div>'+
+        '<div class="house-cz">'+esc(h.zone)+'</div>'+
+        '<div class="house-cap">'+h.guests+' <span class="lang-es">huéspedes</span><span class="lang-en">guests</span> · '+h.bedrooms+' <span class="lang-es">rec</span><span class="lang-en">bd</span> · '+h.baths+' <span class="lang-es">baños</span><span class="lang-en">ba</span></div></div>'+
+        '<div class="tick">✓</div>';
+      g.appendChild(b);
+    });
+  }
+
+  function renderCasa(h, slug){
+    var gal = (h.gallery && h.gallery.length) ?
+      '<div class="gal-head serif"><span class="lang-es">Galería</span><span class="lang-en">Gallery</span></div>'+
+      '<div class="gallery">'+ h.gallery.map(function(src,i){
+        return '<button class="gal-item" type="button" onclick="openLightbox(\''+slug+'\','+i+')">'+
+          '<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.closest(\'.gal-item\').remove()"></button>';
+      }).join('') + '</div>' : '';
+    var es = document.body.classList; // for lang spans we use .lang-es/.lang-en inline
+    var amen = h.amenities.map(function(a){return '<span>'+(AMEN_ICON[a]||'•')+' '+esc(a)+'</span>';}).join('');
+    var climate = h.ac
+      ? '<span class="lang-es">Aire acondicionado independiente en las recámaras. En mañanas y noches frescas, abre y deja correr el aire.</span><span class="lang-en">Independent A/C in the bedrooms. On cool mornings and evenings, open up and let the air flow.</span>'
+      : '<span class="lang-es">Ventilación cruzada y ventiladores. Abre temprano y por la noche para refrescar la casa.</span><span class="lang-en">Cross ventilation and fans. Open early and at night to cool the house.</span>';
+    var html =
+      '<div class="cap-row">'+
+        '<span class="cap-pill">👥 '+h.guests+' <span class="lang-es">huéspedes</span><span class="lang-en">guests</span></span>'+
+        '<span class="cap-pill">🛏️ '+h.bedrooms+' <span class="lang-es">recámaras</span><span class="lang-en">bedrooms</span></span>'+
+        '<span class="cap-pill">🛁 '+h.baths+' <span class="lang-es">baños</span><span class="lang-en">baths</span></span>'+
+        '<span class="cap-pill">📍 '+esc(h.zone)+'</span>'+
+      '</div>'+
+      '<div class="addr-line"><span>📫 '+esc(h.address)+'</span> <a href="'+mapsLink(h.address)+'" target="_blank">Maps →</a></div>'+
+      '<div class="amen">'+amen+'</div>'+
+      gal+
+      '<div id="casa-rows">'+
+        row('📶','WiFi','WiFi',
+            '<span class="lang-es">Red: <span class="info-data">'+esc(h.wifi_net)+'</span> · Contraseña: <span class="info-data">'+esc(h.wifi_pass)+'</span><br>Llega bien en toda la casa, patio y alberca.</span>'+
+            '<span class="lang-en">Network: <span class="info-data">'+esc(h.wifi_net)+'</span> · Password: <span class="info-data">'+esc(h.wifi_pass)+'</span><br>Reaches the whole house, patio and pool.</span>')+
+        row('🔑','Llaves y acceso','Keys & access',
+            '<span class="lang-es">Cerradura digital. Código: <span class="info-data">'+esc(h.code)+'</span><br>Llaves físicas de respaldo en el cajón de la entrada.</span>'+
+            '<span class="lang-en">Digital lock. Code: <span class="info-data">'+esc(h.code)+'</span><br>Backup keys in the entrance drawer.</span>')+
+        row('🏊','La alberca','The pool',
+            '<span class="lang-es">A tu disposición todo el día. Toallas en el clóset del pasillo.<br><br><strong>Sin salvavidas</strong> — cuida a los niños en todo momento.</span>'+
+            '<span class="lang-en">Yours all day. Towels in the hallway closet.<br><br><strong>No lifeguard</strong> — watch children at all times.</span>')+
+        row('❄️','Clima y aire','Climate & air', climate)+
+        row('☕','Cocina','Kitchen',
+            '<span class="lang-es">Cocina completa. Dejamos café y lo básico para tu primer desayuno. ¿Prefieres que un chef cocine? Míralo en Servicios.</span>'+
+            '<span class="lang-en">Full kitchen. We leave coffee and basics for your first breakfast. Prefer a chef? See Services.</span>')+
+        row('👋','Salida','Checkout',
+            '<span class="lang-es">Salida a las <span class="info-data">'+esc(h.checkout)+'</span>. No hace falta limpiar ni lavar trastes. Deja las llaves en el cajón y cierra la puerta.<br><br>¿Necesitas salida tardía? Escríbenos.</span>'+
+            '<span class="lang-en">Checkout at <span class="info-data">'+esc(h.checkout)+'</span>. No need to clean or wash dishes. Leave keys in the drawer and close the door.<br><br>Need a late checkout? Message us.</span>')+
+      '</div>';
+    document.getElementById('casa-dynamic').innerHTML = html;
+  }
+  function row(icon,labEs,labEn,body){
+    return '<div class="info-row" onclick="toggleRow(this)"><div class="info-head"><div class="info-icon">'+icon+'</div>'+
+      '<div class="info-label serif"><span class="lang-es">'+labEs+'</span><span class="lang-en">'+labEn+'</span></div>'+
+      '<div class="info-chevron">›</div></div><div class="info-body"><div class="info-inner">'+body+'</div></div></div>';
+  }
+
+  function selectHouse(slug, scroll){
+    active = slug; var h=HOUSES[slug];
+    try{localStorage.setItem('lohr_house',slug);}catch(e){}
+    // hero
+    document.getElementById('hero-title').textContent=h.name;
+    var ht=document.getElementById('hero-tagline');
+    ht.innerHTML='<span class="lang-es">'+esc(h.tagline_es)+'</span><span class="lang-en">'+esc(h.tagline_en)+'</span>';
+    var hi=document.getElementById('hero-img'); hi.style.display=''; hi.src=h.hero; hi.alt=h.name;
+    hi.onerror=function(){this.remove();};
+    // welcome
+    document.getElementById('welcome-line').innerHTML='<span class="lang-es">Estás en '+esc(h.name)+'. Preparamos esta guía para que vivas Mérida como local — con calma y con tiempo.</span><span class="lang-en">You are at '+esc(h.name)+'. We made this guide so you can live Mérida like a local — slow and unhurried.</span>';
+    // casa titles
+    document.getElementById('casa-title').innerHTML='<span class="lang-es">'+esc(h.name)+', <em>por dentro</em></span><span class="lang-en">'+esc(h.name)+', <em>inside</em></span>';
+    renderCasa(h, slug);
+    // cards active
+    document.querySelectorAll('.house-card').forEach(function(c){c.classList.toggle('on',c.dataset.slug===slug);});
+    // foot subtitles + wa
+    document.querySelectorAll('[data-house-name]').forEach(function(e){e.textContent=h.name;});
+    var waMsg='Hola Ana, estoy en '+h.name;
+    document.getElementById('wa-serv').href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(waMsg+' y me interesa un servicio');
+    // map
+    if(mapReady && window._map){ window._map.setView([h.lat,h.lng], 14); highlightHouse(slug); }
+    if(scroll){ window.scrollTo({top:0,behavior:'smooth'}); }
+  }
+
+  // ===== LIGHTBOX GALERÍA =====
+  var _lb = { list:[], i:0 };
+  function openLightbox(slug, i){
+    var h = HOUSES[slug]; if(!h || !h.gallery || !h.gallery.length) return;
+    _lb.list = h.gallery; _lb.i = i;
+    lbShow();
+    document.getElementById('lightbox').classList.add('on');
+    document.body.style.overflow='hidden';
+  }
+  function lbShow(){
+    var img=document.getElementById('lb-img');
+    img.src=_lb.list[_lb.i]; img.alt='';
+    document.getElementById('lb-count').textContent=(_lb.i+1)+' / '+_lb.list.length;
+  }
+  function lbNav(d){
+    if(!_lb.list.length) return;
+    _lb.i=(_lb.i+d+_lb.list.length)%_lb.list.length; lbShow();
+  }
+  function closeLightbox(){
+    document.getElementById('lightbox').classList.remove('on');
+    document.body.style.overflow='';
+  }
+  document.addEventListener('keydown',function(e){
+    if(!document.getElementById('lightbox').classList.contains('on')) return;
+    if(e.key==='Escape') closeLightbox();
+    else if(e.key==='ArrowRight') lbNav(1);
+    else if(e.key==='ArrowLeft') lbNav(-1);
+  });
+
+  // ===== NAV =====
+  function go(view){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    var t=document.getElementById('view-'+view);
+    if(t)t.classList.add('active');
+    var navmap={inicio:'inicio',hacer:'hacer',comer:'comer',mapa:'mapa',casa:'casa',servicios:'casa',faq:'casa'};
+    var act=navmap[view]||view;
+    document.querySelectorAll('.bottomnav button, .topnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===act));
+    window.scrollTo({top:0,behavior:'instant'});
+    if(view==='mapa')setTimeout(initMap,120);
+  }
+  function toggleRow(el){el.classList.toggle('open')}
+  function toggleFaq(el){el.classList.toggle('open')}
+  function jumpTo(id,btn){
+    document.querySelectorAll('.chips .chip').forEach(c=>{if(c.parentElement.id!=='filter-comer')c.classList.remove('on')});
+    if(btn)btn.classList.add('on');
+    var el=document.getElementById(id);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function switchTab(tab,btn){
+    var wrap=btn.closest('.section');
+    wrap.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+    btn.classList.add('on');
+    wrap.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('on'));
+    var pane=document.getElementById('tab-'+tab);
+    if(pane)pane.classList.add('on');
+  }
+  function setLang(lang){
+    document.body.classList.toggle('en',lang==='en');
+    document.getElementById('btn-es').classList.toggle('on',lang==='es');
+    document.getElementById('btn-en').classList.toggle('on',lang==='en');
+  }
+  function filt(section,cat,btn){
+    var row=document.getElementById('filter-'+section);
+    row.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    btn.classList.add('on');
+    document.querySelectorAll('#spots-'+section+' .spot').forEach(s=>{
+      s.style.display=(cat==='all'||s.dataset.cat===cat)?'flex':'none';
+    });
+  }
+  function openWA(){
+    var h=HOUSES[active]||{name:'Lohr Collection'};
+    window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent('Hola Ana, estoy en '+h.name),'_blank');
+  }
+
+  // ===== MAPA =====
+  var mapReady=false;
+  var COLORS={casa:'#a67c48',hacer:'#7d8a6a',comer:'#b07d54'};
+  var _houseMarkers={};
+  var SPOTS=[
+    {n:'Plaza Grande y Catedral',type:'hacer',lat:20.9674,lng:-89.6237,meta:'Centro · gratis'},
+    {n:'Parque Santa Lucía',type:'hacer',lat:20.9710,lng:-89.6247,meta:'Centro'},
+    {n:'Paseo de Montejo',type:'hacer',lat:20.9855,lng:-89.6195,meta:'Centro'},
+    {n:'Gran Museo del Mundo Maya',type:'hacer',lat:21.0480,lng:-89.6120,meta:'Museo · $100'},
+    {n:'Uxmal',type:'hacer',lat:20.3600,lng:-89.7710,meta:'≈ 1h 15min'},
+    {n:'Chichén Itzá',type:'hacer',lat:20.6843,lng:-88.5678,meta:'≈ 1h 45min'},
+    {n:'Dzibilchaltún',type:'hacer',lat:21.0917,lng:-89.5981,meta:'≈ 30 min · cenote'},
+    {n:'Ek Balam',type:'hacer',lat:20.8917,lng:-88.1339,meta:'≈ 2h 30min'},
+    {n:'Cenotes de Homún',type:'hacer',lat:20.7420,lng:-89.2870,meta:'≈ 1h'},
+    {n:'Cenotes Hacienda Mucuyché',type:'hacer',lat:20.6870,lng:-89.4090,meta:'≈ 50 min'},
+    {n:'Cenotes de Cuzamá',type:'hacer',lat:20.7440,lng:-89.3230,meta:'≈ 1h'},
+    {n:'Cenote Ik Kil',type:'hacer',lat:20.6620,lng:-88.5680,meta:'≈ 1h 45min'},
+    {n:'Hacienda Sotuta de Peón',type:'hacer',lat:20.7280,lng:-89.4680,meta:'≈ 45 min'},
+    {n:'Izamal',type:'hacer',lat:20.9300,lng:-89.0175,meta:'Pueblo Mágico'},
+    {n:'Valladolid',type:'hacer',lat:20.6896,lng:-88.2020,meta:'≈ 1h 30min'},
+    {n:'Progreso',type:'hacer',lat:21.2833,lng:-89.6667,meta:'≈ 30 min · playa'},
+    {n:'Celestún',type:'hacer',lat:20.8583,lng:-90.3833,meta:'flamencos'},
+    {n:'Micaela Mar y Leña',type:'comer',lat:20.9695,lng:-89.6210,meta:'$$$'},
+    {n:'La Chaya Maya',type:'comer',lat:20.9705,lng:-89.6265,meta:'$$'},
+    {n:'Kuuk',type:'comer',lat:20.9930,lng:-89.6170,meta:'$$$$'},
+    {n:'Apoala',type:'comer',lat:20.9712,lng:-89.6246,meta:'$$$'},
+    {n:'Oliva Enoteca',type:'comer',lat:20.9660,lng:-89.6200,meta:'$$$'},
+    {n:'La Negrita Cantina',type:'comer',lat:20.9668,lng:-89.6280,meta:'$'}
+  ];
+  function highlightHouse(slug){
+    Object.keys(_houseMarkers).forEach(function(s){
+      var m=_houseMarkers[s]; if(!m)return;
+      m.setRadius(s===slug?11:7); m.setStyle({fillColor:s===slug?'#8a5a2b':'#a67c48'});
+    });
+    if(_houseMarkers[slug])_houseMarkers[slug].openPopup();
+  }
+  function initMap(){
+    if(mapReady||typeof L==='undefined')return;
+    var start=HOUSES[active]||HOUSES['paseo-santiago'];
+    var map=L.map('leaflet-map',{scrollWheelZoom:false}).setView([start.lat,start.lng],13);
+    window._map=map;
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+      attribution:'© OpenStreetMap, © CARTO',maxZoom:19}).addTo(map);
+    // casas
+    ORDER.forEach(function(slug){
+      var h=HOUSES[slug];
+      var mk=L.circleMarker([h.lat,h.lng],{radius:slug===active?11:7,fillColor:slug===active?'#8a5a2b':COLORS.casa,color:'#fff',weight:2,fillOpacity:1}).addTo(map);
+      mk.bindPopup('<div class="popup-name">'+h.name+'</div><div class="popup-meta">'+h.zone+' · '+h.guests+' huéspedes</div><a class="popup-link" href="'+mapsLink(h.address)+'" target="_blank">Abrir en Maps →</a>');
+      _houseMarkers[slug]=mk;
+    });
+    // spots
+    SPOTS.forEach(function(p){
+      var mk=L.circleMarker([p.lat,p.lng],{radius:6,fillColor:COLORS[p.type],color:'#fff',weight:2,fillOpacity:1}).addTo(map);
+      mk.bindPopup('<div class="popup-name">'+p.n+'</div><div class="popup-meta">'+p.meta+'</div><a class="popup-link" href="'+mapsLink(p.n+' Mérida Yucatán')+'" target="_blank">Abrir en Maps →</a>');
+    });
+    mapReady=true;
+    if(active)highlightHouse(active);
+  }
+
+  // ===== INIT =====
+  (function(){
+    buildHouseCards();
+    var saved=null; try{saved=localStorage.getItem('lohr_house');}catch(e){}
+    selectHouse((saved && HOUSES[saved])?saved:'paseo-santiago', false);
+  })();
+</script>
+</body>
+</html>
